@@ -8,7 +8,7 @@
 // Covered: SETVL, scalar and vector ADD/SUB, IOTA, PERMUTE, EQ/LT with a masked
 // ADD, PAND, PNOT (lanes >= VL kept), vector and scalar SELECT, CAST I32<->F32,
 // FMA.F32, DIV.F32 (multi-cycle), vector and scalar DIVMOD, RSQRT, EXP, REDUCE
-// SUM/MAX, ADD_SAT saturation count, illegal command, sticky fault, reset
+// SUM/MAX, floating SUM signed zero at full and reduced VL, ADD_SAT saturation count, illegal command, sticky fault, reset
 // recovery, divide by zero writing nothing, SETVL above NumLanes.
 //
 // Plusargs:
@@ -24,7 +24,7 @@ module vec_simd_tb;
   timeunit 1ns; timeprecision 1ps;
 
   localparam int NUM_LANES = 4;
-  localparam int EXPECTED_CHECKS = 125;
+  localparam int EXPECTED_CHECKS = 139;
   localparam int CMD_TIMEOUT_CYCLES = 500;
   localparam int TIMEOUT_CYCLES = 20000;
   localparam int CW = $clog2(NUM_LANES + 1);
@@ -35,7 +35,8 @@ module vec_simd_tb;
   // Operand codes
   localparam logic [4:0] V0 = 5'd0, V1 = 5'd1, V2 = 5'd2, V3 = 5'd3, V4 = 5'd4,
                          V5 = 5'd5, V6 = 5'd6, V7 = 5'd7;
-  localparam logic [4:0] S0 = 5'd8, S1 = 5'd9, S2 = 5'd10, S3 = 5'd11, S4 = 5'd12;
+  localparam logic [4:0] S0 = 5'd8, S1 = 5'd9, S2 = 5'd10, S3 = 5'd11, S4 = 5'd12,
+                         S6 = 5'd14, S7 = 5'd15;
   localparam logic [4:0] K_ZERO = 5'd16, K_NEG_ZERO = 5'd17, K_ONE = 5'd18, K_ONES = 5'd19;
   localparam logic [4:0] P1 = 5'd1, P2 = 5'd2;
 
@@ -216,6 +217,24 @@ module vec_simd_tb;
     check_s(2, 64'd30, "SUM = 1+4+9+16");
     run(enc(REDUCE, 7'd7, S3, V4, 5'd0, 5'd0), "S3 = MAX(V4) (MAX.F32)");
     check_s(3, 64'h4180_0000, "MAX = 16.0");
+
+    // Floating SUM adds every physical lane; lanes at or above VL add +0.
+    // All lanes -0: -0 + -0 stays -0. Only lane 0 active: -0 + (+0) = +0.
+    run(enc(ALU, 7'd1, V5, K_NEG_ZERO, K_NEG_ZERO, 5'd0), "V5 = -0 + -0 (ADD.F32)");
+    run(enc(REDUCE, 7'd1, S6, V5, 5'd0, 5'd0), "S6 = SUM(V5) (SUM.F32_F32)");
+    check_s(6, 64'h8000_0000, "SUM.F32_F32 all lanes -0 = -0");
+    run(enc(CONTROL, 7'd0, 5'd0, K_ONE, 5'd0, 5'd0), "SETVL 1");
+    run(enc(REDUCE, 7'd1, S6, V5, 5'd0, 5'd0), "S6 = SUM(V5), VL = 1");
+    check_s(6, 64'h0000_0000, "SUM.F32_F32 VL=1 lane 0 -0 = +0");
+    run(enc(CONTROL, 7'd0, 5'd0, S0, 5'd0, 5'd0), "SETVL S0 (4)");
+
+    run(enc(ALU, 7'd0, V5, K_NEG_ZERO, K_NEG_ZERO, 5'd0), "V5 = -0 + -0 (ADD.F16)");
+    run(enc(REDUCE, 7'd0, S7, V5, 5'd0, 5'd0), "S7 = SUM(V5) (SUM.F16_F32)");
+    check_s(7, 64'h8000_0000, "SUM.F16_F32 all lanes -0 = -0");
+    run(enc(CONTROL, 7'd0, 5'd0, K_ONE, 5'd0, 5'd0), "SETVL 1");
+    run(enc(REDUCE, 7'd0, S7, V5, 5'd0, 5'd0), "S7 = SUM(V5), VL = 1");
+    check_s(7, 64'h0000_0000, "SUM.F16_F32 VL=1 lane 0 -0 = +0");
+    run(enc(CONTROL, 7'd0, 5'd0, S0, 5'd0, 5'd0), "SETVL S0 (4)");
 
     // ---------------------------------------------------------------- saturation
     // ADD_SAT.I32: INT_MAX + 1 clamps (all-ones >> 1 = 0x7FFFFFFF via SHR.U32).

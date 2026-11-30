@@ -210,7 +210,6 @@ module vec_simd #(
   ) u_vec_reduce (
     .lane_value_i(lane_a_value),
     .lane_enable_i(lane_enable),
-    .vl_i(vl),
     .sig_i(sig),
     .error_o(reduce_error),
     .result_o(reduce_result)

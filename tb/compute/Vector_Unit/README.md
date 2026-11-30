@@ -6,11 +6,11 @@ Tests for the SIMD vector unit in `rtl/compute/Vector_Unit` (top `vec_simd`; sou
 
 | Testbench | What it checks |
 | --- | --- |
-| `vec_simd_tb.sv` | 125 directed checks at `NumLanes = 4`. Builds every value from zero registers through commands, then checks SETVL, scalar and vector ADD/SUB, IOTA, PERMUTE, EQ/LT with a masked ADD, PAND, PNOT (lanes at or above VL kept), vector and scalar SELECT, CAST I32↔F32, FMA.F32, DIV.F32 (multi-cycle), vector and scalar DIVMOD, RSQRT, EXP, REDUCE SUM/MAX, the ADD_SAT saturation count, an illegal command, the sticky fault, reset recovery, divide by zero writing nothing and SETVL above `NumLanes`. |
+| `vec_simd_tb.sv` | 139 directed checks at `NumLanes = 4`. Builds every value from zero registers through commands, then checks SETVL, scalar and vector ADD/SUB, IOTA, PERMUTE, EQ/LT with a masked ADD, PAND, PNOT (lanes at or above VL kept), vector and scalar SELECT, CAST I32↔F32, FMA.F32, DIV.F32 (multi-cycle), vector and scalar DIVMOD, RSQRT, EXP, REDUCE SUM/MAX, floating SUM signed zero at full and reduced VL (SUM.F32_F32, SUM.F16_F32), the ADD_SAT saturation count, an illegal command, the sticky fault, reset recovery, divide by zero writing nothing and SETVL above `NumLanes`. |
 
 A check is one comparison of a register, flag or counter with its expected value; a
 vector register compare counts once per lane. The run fails if any check fails or if
-fewer than 125 checks run.
+fewer than 139 checks run.
 
 ## Run
 

@@ -1,16 +1,16 @@
 // REDUCE family: SUM, MAX, MIN across lanes into one scalar.
-// SUM uses the spec's fixed tree: adjacent logical positions are paired, then their
-// partial sums, padded with zeros to the next power of two of VL. Masked lanes
-// supply zero. Positions at or beyond that power of two are not part of the tree
-// (they pass the other side through), so the result does not depend on NumLanes.
+// SUM uses the ISA's fixed tree over every physical lane: adjacent lanes are paired,
+// then adjacent partial sums. Lanes at or above VL and lanes with a false PM bit
+// contribute zero (+0 for floats), so the result does not depend on VL. When
+// NumLanes is not a power of two, a node with a single physical lane below it
+// passes that lane's value through.
 // MAX/MIN keep the lowest enabled lane on ties; +0 and -0 tie.
 // With no enabled lane every reduction writes zero.
 module vec_reduce #(
   parameter int NumLanes = 8
 ) (
   input  logic [        63:0] lane_value_i [NumLanes],  // each lane's A operand
-  input  logic [NumLanes-1:0] lane_enable_i,
-  input  logic [        31:0] vl_i,
+  input  logic [NumLanes-1:0] lane_enable_i,  // lane < VL and P[PM] true
   input  logic [         6:0] sig_i,
   output logic                error_o,
   output logic [        63:0] result_o
@@ -41,11 +41,10 @@ module vec_reduce #(
   localparam int LEVELS = (NumLanes > 1) ? $clog2(NumLanes) : 0;
   localparam int TREE = 1 << LEVELS;
 
-  logic [2*TREE-1:0] present;  // node lies inside the logical tree
+  logic [2*TREE-1:0] present;  // a physical lane lies below this node
   logic [31:0] fsum[2*TREE];  // F32 partial sums
   logic [31:0] fadd[2*TREE];  // adder outputs
   logic [64:0] isum[2*TREE];  // integer partial sums, one extra bit
-  logic [31:0] tree_size;  // next power of two >= VL
 
   logic sum_float, sum_signed, sum_from32, is_max, is_min;
   logic float_error, int_overflow;
@@ -97,21 +96,12 @@ module vec_reduce #(
   assign is_min = (sig_i >= MIN_F16) && (sig_i <= MIN_U64);
   assign cmp_type = is_max ? 3'(sig_i - MAX_F16) : 3'(sig_i - MIN_F16);
 
-  always_comb begin
-    tree_size = 32'd1;
-    for (int i = 0; i < 32; i++) begin
-      if (tree_size < vl_i) begin
-        tree_size = tree_size << 1;
-      end
-    end
-  end
-
   // Leaves.
   genvar n;
   generate
     for (n = 0; n < TREE; n++) begin : g_leaves
       if (n < NumLanes) begin : g_lane
-        assign present[TREE+n] = (n < tree_size);
+        assign present[TREE+n] = 1'b1;
         assign fsum[TREE+n] = !lane_enable_i[n] ? 32'b0 : (sig_i == SUM_F16_F32) ? f16_to_f32(
           lane_value_i[n][15:0]
         ) : lane_value_i[n][31:0];
@@ -121,7 +111,7 @@ module vec_reduce #(
                               sum_signed      ? {{33{lane_value_i[n][31]}}, lane_value_i[n][31:0]} :
                                                 {33'b0, lane_value_i[n][31:0]};
       end else begin : g_pad
-        assign present[TREE+n] = (n < tree_size);
+        assign present[TREE+n] = 1'b0;
         assign fsum[TREE+n] = 32'b0;
         assign isum[TREE+n] = 65'b0;
       end
