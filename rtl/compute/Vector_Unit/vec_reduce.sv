@@ -10,7 +10,7 @@ module vec_reduce #(
   parameter int NumLanes = 8
 ) (
   input  logic [        63:0] lane_value_i [NumLanes],  // each lane's A operand
-  input  logic [NumLanes-1:0] lane_enable_i,  // lane < VL and P[PM] true
+  input  logic [NumLanes-1:0] lane_enable_i,            // lane < VL and P[PM] true
   input  logic [         6:0] sig_i,
   output logic                error_o,
   output logic [        63:0] result_o
