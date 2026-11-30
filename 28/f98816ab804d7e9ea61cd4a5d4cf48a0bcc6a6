@@ -1,0 +1,22 @@
+tb/memory/hbm_path_tb.sv
+  s_59b4d00a09e544::t_c806ef80b8960c 33-602
+  s_59b4d00a09e544::t_5a2a795a9ac362 1-32,603-610
+rtl/memory/sram_banked.sv
+  s_59b4d00a09e544::t_92c71cbca69667 1-237
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "28f98816ab804d7e9ea61cd4a5d4cf48a0bcc6a6",
+  "prompts": {},
+  "sessions": {
+    "s_59b4d00a09e544": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22d5d-d50f-7751-a0fd-040805c863a0",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Zeb Taylor <zceboys@gmail.com>"
+    }
+  }
+}
