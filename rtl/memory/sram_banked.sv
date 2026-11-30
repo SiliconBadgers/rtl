@@ -1,4 +1,7 @@
 // Logical rows use 32 independently addressed, byte-write-enabled 1R1W banks.
+// A request transfers on a rising edge with req_ready_o high. Row accesses
+// complete on the next rising edge, and transpose reads complete a cycle later.
+// An illegal request latches fault_o and stops acceptance until reset.
 module sram_banked
   import sram_arbiter_pkg::*;
 (
@@ -11,7 +14,8 @@ module sram_banked
   input logic [DATA_WIDTH-1:0] wdata_i,
   input logic [WR_BE_WIDTH-1:0] wr_be_i,
   input req_tag_e tag_i,
-  // Transpose reads select a 16 B panel of a 32-row tile; element widths 1, 2 and 3 mean 8, 16 and 32 bits.
+  // Transpose reads select a 16 B panel of a 32-row tile using the row's byte offset.
+  // Element-width codes 1, 2 and 3 select 8-, 16- and 32-bit elements.
   input logic transpose_i,
   input logic [1:0] element_width_i,
   output logic rsp_valid_o,
@@ -25,7 +29,7 @@ module sram_banked
   localparam int unsigned TILE_OFFSET_BITS = ROW_OFFSET_BITS + BANK_ID_BITS;
 
   typedef enum logic [1:0] {
-    Element8 = 2'd1,
+    Element8  = 2'd1,
     Element16 = 2'd2,
     Element32 = 2'd3
   } elem_width_e;
@@ -109,7 +113,8 @@ module sram_banked
       if (transpose_i) begin
         // Tile row r occupies bank (r+c) mod 32; the tile base row is a multiple of 32.
         read_addr[bank] = {
-          addr_i[SRAM_ADDR_BITS-1:TILE_OFFSET_BITS], BANK_ID_BITS'((bank - int'(transpose_panel) + NUM_BANKS) % NUM_BANKS)
+          addr_i[SRAM_ADDR_BITS-1:TILE_OFFSET_BITS],
+          BANK_ID_BITS'((bank - int'(transpose_panel) + NUM_BANKS) % NUM_BANKS)
         };
       end else begin
         read_addr[bank] = row_addr;
