@@ -1,0 +1,35 @@
+rtl/memory/platform_hbm_wrapper.sv
+  s_59b4d00a09e544::t_4da648b35087b0 1-1515
+rtl/memory/memory_unit.sv
+  s_59b4d00a09e544::t_4da648b35087b0 1-530
+tb/memory/hbm_path/hbm_wrapper_tb.sv
+  s_59b4d00a09e544::t_d60462ae3c6757 1-431
+scripts/hbm_path_remote.py
+  s_59b4d00a09e544::t_4da648b35087b0 1-142
+tb/memory/memory_unit_tb.sv
+  s_59b4d00a09e544::t_4da648b35087b0 1-976
+tb/memory/hbm_controller_tb.sv
+  s_59b4d00a09e544::t_4da648b35087b0 1-775
+rtl/memory/hbm_controller.sv
+  s_59b4d00a09e544::t_4da648b35087b0 1-395
+rtl/memory/platform_hbm_clock.sv
+  s_59b4d00a09e544::t_4da648b35087b0 1-65
+scripts/hbm_path.py
+  s_59b4d00a09e544::t_61528fce4cfa19 1-315
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "c6380b141643358f1404016d3f39b34559f397d6",
+  "prompts": {},
+  "sessions": {
+    "s_59b4d00a09e544": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22d5d-d50f-7751-a0fd-040805c863a0",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Zeb Taylor <zceboys@gmail.com>"
+    }
+  }
+}
