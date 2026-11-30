@@ -1,0 +1,201 @@
+Makefile
+  s_59b4d00a09e544::t_035cf891ae018f 60-64
+README.md
+  s_59b4d00a09e544::t_0743aed46a3ac6 25-26,28-32
+SETUP.md
+  s_59b4d00a09e544::t_ccb235713562bd 60-65,91-92
+docs/START-HERE.md
+  s_59b4d00a09e544::t_d514ef1b895f7a 12-15
+docs/block-spec-template.md
+  s_59b4d00a09e544::t_7a8eb904c95ef9 1-109
+docs/command-format-decisions.md
+  s_59b4d00a09e544::t_28e9795d4dcf14 1-89
+docs/command-format.md
+  s_59b4d00a09e544::t_82b30dccefb184 1-246
+docs/compute/README.md
+  s_59b4d00a09e544::t_1363ab92386f6b 6-12
+docs/compute/bpu_matrix_unit_requirements.csv
+  s_59b4d00a09e544::t_934158f0b68321 1-34
+docs/compute/bpu_matrix_unit_spec.md
+  s_59b4d00a09e544::t_1a0641e9e493bd 1-382
+docs/compute/matrix_unit/README.md
+  s_59b4d00a09e544::t_f604d7d4ca5f09 1-35
+docs/compute/matrix_unit/svg/matrix_unit_8x8_array.svg
+  s_59b4d00a09e544::t_e7260b0ef6bac0 1-303
+docs/compute/matrix_unit/svg/matrix_unit_hierarchy.svg
+  s_59b4d00a09e544::t_905cea977dd85b 1-218
+docs/compute/matrix_unit/svg/matrix_unit_modules.svg
+  s_59b4d00a09e544::t_ba42ddd9bd071f 1-516
+docs/compute/matrix_unit/svg/matrix_unit_ports.svg
+  s_59b4d00a09e544::t_7a2d2ca19ffde6 1-98
+docs/compute/matrix_unit/svg/matrix_unit_structure.svg
+  s_59b4d00a09e544::t_992558b368111c 1-109
+docs/compute/matrix_unit/svg/matrix_unit_tile_walkthrough.svg
+  s_59b4d00a09e544::t_ebeb5fb51a431d 1-625
+docs/compute/matrix_unit/svg/matrix_unit_timeline.svg
+  s_59b4d00a09e544::t_a393e4da104843 1-81
+docs/compute/matrix_unit_io_scheme.md
+  s_59b4d00a09e544::t_8535970307a567 3-163,165-166,168,170,172-174,176-180,182-183,185-189,191-192,194-257,259,261,263-271,273-274,276,278,280,282,284,286-288,290-291,293,295-302,304,306,308-312,314,316-326,328-332,334-345,349,352-354,357-361,363-369,371,373-374,376-385,387-413
+docs/control/command-scoreboard.md
+  s_59b4d00a09e544::t_1f645e197565f9 1-173
+docs/spec-style-guide.md
+  s_59b4d00a09e544::t_56549d95e61e38 1-25
+reports/2026-11-16-command-queues/README.md
+  s_59b4d00a09e544::t_cf3c8532da46a6 1-67
+reports/2026-11-16-command-queues/logs/queue-depth-1/compile.log
+  s_59b4d00a09e544::t_deb7db5353b105 1-36
+reports/2026-11-16-command-queues/logs/queue-depth-1/seed-1.log
+  s_59b4d00a09e544::t_16dbc451cb86f7 1-14
+reports/2026-11-16-command-queues/logs/queue-depth-1/seed-42.log
+  s_59b4d00a09e544::t_c8f7fa559bf1b7 1-14
+reports/2026-11-16-command-queues/logs/queue-depth-1/seed-7.log
+  s_59b4d00a09e544::t_47a9432fcd1bd1 1-14
+reports/2026-11-16-command-queues/logs/queue-depth-3/compile.log
+  s_59b4d00a09e544::t_a6442072271e5a 1-36
+reports/2026-11-16-command-queues/logs/queue-depth-3/missing-backpressure.log
+  s_59b4d00a09e544::t_2645eee6335ddc 1-13
+reports/2026-11-16-command-queues/logs/queue-depth-3/missing-reset.log
+  s_59b4d00a09e544::t_c677dee1955fea 1-13
+reports/2026-11-16-command-queues/logs/queue-depth-3/seed-1.log
+  s_59b4d00a09e544::t_81ca0c399b3ac8 1-14
+reports/2026-11-16-command-queues/logs/queue-depth-3/seed-42.log
+  s_59b4d00a09e544::t_6bfaae349dc2a6 1-14
+reports/2026-11-16-command-queues/logs/queue-depth-3/seed-7.log
+  s_59b4d00a09e544::t_b1586e6d606c6d 1-14
+reports/2026-11-16-command-queues/logs/queue-depth-3/timeout.log
+  s_59b4d00a09e544::t_3709cf1ab3e448 1-9
+reports/2026-11-16-command-queues/logs/queue-depth-3/wrong-result.log
+  s_59b4d00a09e544::t_61aed2b5533177 1-13
+reports/2026-11-16-command-queues/logs/queue-depth-4/compile.log
+  s_59b4d00a09e544::t_e7cbebcd42e3f8 1-36
+reports/2026-11-16-command-queues/logs/queue-depth-4/seed-1.log
+  s_59b4d00a09e544::t_97d23c391c51a9 1-14
+reports/2026-11-16-command-queues/logs/queue-depth-4/seed-42.log
+  s_59b4d00a09e544::t_532dd51b52e235 1-14
+reports/2026-11-16-command-queues/logs/queue-depth-4/seed-7.log
+  s_59b4d00a09e544::t_f5653c741bddc9 1-14
+reports/2026-11-16-command-queues/logs/scoreboard-invalid-map/compile.log
+  s_59b4d00a09e544::t_764e61c01bbc14 1-38
+reports/2026-11-16-command-queues/logs/scoreboard-invalid-map/invalid-map.log
+  s_59b4d00a09e544::t_3c2fc6d0f48b48 1-15
+reports/2026-11-16-command-queues/logs/scoreboard-map-0/compile.log
+  s_59b4d00a09e544::t_6025fb0083e5f1 1-38
+reports/2026-11-16-command-queues/logs/scoreboard-map-0/exhaustive.log
+  s_59b4d00a09e544::t_e4bb35894c5b12 1-15
+reports/2026-11-16-command-queues/logs/scoreboard-map-0/illegal-increment.log
+  s_59b4d00a09e544::t_c37934d7a1339f 1-15
+reports/2026-11-16-command-queues/logs/scoreboard-map-0/unknown-increment.log
+  s_59b4d00a09e544::t_a66685d92a95a4 1-15
+reports/2026-11-16-command-queues/logs/scoreboard-map-1/compile.log
+  s_59b4d00a09e544::t_29bd504ef0044b 1-38
+reports/2026-11-16-command-queues/logs/scoreboard-map-1/exhaustive.log
+  s_59b4d00a09e544::t_ef1df9b4a0b6db 1-15
+reports/2026-11-16-command-queues/logs/summary.json
+  s_59b4d00a09e544::t_1e530f810f527f 1-923
+reports/2026-11-16-command-queues/logs/version.log
+  s_59b4d00a09e544::t_161ae3c1e40481 1-2
+reports/2026-11-16-command-queues/logs/wrapper-map-0/compile.log
+  s_59b4d00a09e544::t_55c7c60a3b34de 1-40
+reports/2026-11-16-command-queues/logs/wrapper-map-0/seed-1.log
+  s_59b4d00a09e544::t_52d0225dded760 1-15
+reports/2026-11-16-command-queues/logs/wrapper-map-0/seed-42.log
+  s_59b4d00a09e544::t_339c4846607fd7 1-15
+reports/2026-11-16-command-queues/logs/wrapper-map-0/seed-7.log
+  s_59b4d00a09e544::t_b9f9b9554a44f4 1-15
+reports/2026-11-16-command-queues/logs/wrapper-map-1/compile.log
+  s_59b4d00a09e544::t_8c9e293535e627 1-40
+reports/2026-11-16-command-queues/logs/wrapper-map-1/seed-1.log
+  s_59b4d00a09e544::t_a6ac698ab38977 1-15
+reports/2026-11-16-command-queues/logs/wrapper-map-1/seed-42.log
+  s_59b4d00a09e544::t_dc8545363f2a27 1-15
+reports/2026-11-16-command-queues/logs/wrapper-map-1/seed-7.log
+  s_59b4d00a09e544::t_5291c245e0428c 1-15
+reports/2026-11-16-command-queues/style.log
+  s_59b4d00a09e544::t_9d0e2242af1e6e 1-4
+reports/2026-11-16-command-queues/tooling.log
+  s_59b4d00a09e544::t_5d2752270171f6 1-6
+rtl/compute/Matrix_Unit/bpu_matrix_unit.sv
+  s_59b4d00a09e544::t_23c8b46448be69 1-172
+rtl/compute/Matrix_Unit/bpu_sa_array.f
+  s_59b4d00a09e544::t_eca073c19d703e 1,5-10
+rtl/compute/Matrix_Unit/bpu_sa_array.sv
+  s_59b4d00a09e544::t_df0980ad787389 1-4,6-10,12-16,18,20-25,27-37,39-45,47-49,51-63,68-69,72-82,84-90,93-100,102-111,113-114,116-121,123,125-131,133-135,137-138,145-149,154,157,159-195,199-200,202-205,207-210,216-217,220-223,228,230,234-265,268,272-273,276-278,281-282,290-296,298-316,319-320,322-323,326-331,335-338,343-364,369-374,377-378,380-383,385-388,390-394
+rtl/compute/Matrix_Unit/bpu_sa_command_decoder.sv
+  s_59b4d00a09e544::t_ceb6a62de54bf2 1-60
+rtl/compute/Matrix_Unit/bpu_sa_delay.sv
+  s_59b4d00a09e544::t_d149b975751962 1-2,4-6
+rtl/compute/Matrix_Unit/bpu_sa_fifo.sv
+  s_59b4d00a09e544::t_639be7c5346bb5 1-86
+rtl/compute/Matrix_Unit/bpu_sa_output_convert.sv
+  s_59b4d00a09e544::t_00e392be335c47 1-69
+rtl/compute/Matrix_Unit/bpu_sa_pe.sv
+  s_59b4d00a09e544::t_ebd96677fdbbbc 1-4,6-10,12-17,19-31,33-43,48,50-63,65-69,71-76,79-91,93-98,124-135,139-151,154-164,166-169,171-172,174-175,178-179,181-183,187,194-201,204-212,215-219,222-223,225-346,348-451,454
+rtl/compute/Matrix_Unit/bpu_sa_pkg.sv
+  s_59b4d00a09e544::t_35c22981a37241 1-247
+rtl/compute/Matrix_Unit/bpu_sa_read_stream.sv
+  s_59b4d00a09e544::t_74cc5640c3c130 1-112
+rtl/compute/Matrix_Unit/bpu_sa_sram_wrapper.sv
+  s_59b4d00a09e544::t_9667735defb690 1-854
+rtl/control/command_queue.sv
+  s_59b4d00a09e544::t_abcf7527a6e756 1-146
+rtl/control/command_queues.sv
+  s_59b4d00a09e544::t_302d99593985cd 1-68
+rtl/control/shared_scoreboard.sv
+  s_59b4d00a09e544::t_23f6d800029aa7 1-133
+scripts/command_queues.py
+  s_59b4d00a09e544::t_a8aa9b079abe90 1-230
+tb/compute/Matrix_Unit/README.md
+  s_59b4d00a09e544::t_a5b8a89b620b8c 1,3-7,11-23,27,39,42-64,66,68,70-79,87-133
+tb/compute/Matrix_Unit/bpu_matrix_record_tb_pkg.sv
+  s_59b4d00a09e544::t_e89b69d24f4dd7 1-55
+tb/compute/Matrix_Unit/bpu_matrix_unit_system_tb.sv
+  s_59b4d00a09e544::t_f1f985b58bb758 1-831
+tb/compute/Matrix_Unit/bpu_matrix_unit_tb.sv
+  s_59b4d00a09e544::t_bb8eea361b3094 1-598
+tb/compute/Matrix_Unit/bpu_sa_array_tb.sv
+  s_59b4d00a09e544::t_74ce0442b9f137 1-7,12-15,21-42,44-59,69-76,78-152,155-178,181-182,185-190,192-212,215-223,238,240,245-248,251,254-255,272-284,298-390,394-425,427-430,433,436-444,446-447,449-466,471,473,475,477,482,484-536,540-541,543-556,558-559,561-563,565-574,577-614,617-624,626-627,629-634,638,642,645,650-651,654-656,659-660,662,664-665,667,669,672-680,686,688,701-732,738-750,758,760-773,775-776,778-783,785-788,792,797,799,802,804-807,812-821
+tb/compute/Matrix_Unit/bpu_sa_command_decoder_tb.sv
+  s_59b4d00a09e544::t_f8bcb41c31226f 1-304
+tb/compute/Matrix_Unit/bpu_sa_convert_vectors_pkg.sv
+  s_59b4d00a09e544::t_e768b41f34d6ca 1-3997
+tb/compute/Matrix_Unit/bpu_sa_golden_vectors_pkg.sv
+  s_59b4d00a09e544::t_ae13fac4da3f8f 1-6763
+tb/compute/Matrix_Unit/bpu_sa_output_convert_tb.sv
+  s_59b4d00a09e544::t_3db080f1d320de 1-166
+tb/compute/Matrix_Unit/bpu_sa_pe_tb.sv
+  s_59b4d00a09e544::t_6ab3140d83aac0 1-4,6-34,36-42,46-53,58-62,66-73,77-90,92,94-124,132-139,141-147,151-154,156-180,197-198,206-209,211-213,216-346,349-404,407-422,425-453,458-534,536-537,545-574,579-600,606-610,614-658,660-665,667,669,672-678,680-682,684-689,694-703
+tb/compute/Matrix_Unit/bpu_sa_sram_wrapper_golden_tb.sv
+  s_59b4d00a09e544::t_68d30dbf724078 1-372
+tb/compute/Matrix_Unit/bpu_sa_sram_wrapper_tb.sv
+  s_59b4d00a09e544::t_93872ceb0f72ee 1-1676
+tb/compute/Matrix_Unit/run_tests.sh
+  s_59b4d00a09e544::t_0de0d03afc6e65 2-5,16-17,23-24,38-43,45-77,86,97,99,129-135,137,140,152-153,155-157,163,177,182,245
+tb/compute/Matrix_Unit/sram_arbiter_matrix_model.sv
+  s_59b4d00a09e544::t_f26ecdecc392fd 1-267
+tb/compute/Matrix_Unit/sram_arbiter_spec_model.sv
+  s_59b4d00a09e544::t_e73e97546efe14 1-257
+tb/control/README.md
+  s_59b4d00a09e544::t_827e8348ab6e6b 1,3-6,8,10-58
+tb/control/command_queue_tb.sv
+  s_59b4d00a09e544::t_cedae4fe0f5614 1-249
+tb/control/command_queues_tb.sv
+  s_59b4d00a09e544::t_d5adf3082d10e7 1-280
+tb/control/shared_scoreboard_tb.sv
+  s_59b4d00a09e544::t_25014f19507661 1-171
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "ca6140dc6ded232b395cbe99612aa420874e73a6",
+  "prompts": {},
+  "sessions": {
+    "s_59b4d00a09e544": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22d5d-d50f-7751-a0fd-040805c863a0",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "Zeb Taylor <zceboys@gmail.com>"
+    }
+  }
+}
