@@ -1,0 +1,22 @@
+tb/memory/sram_banked_tb.sv
+  s_59b4d00a09e544::t_25fbeddf167f78 249,265,406-407,409,429,457-458,499
+  s_59b4d00a09e544::t_2edbc8bce8efc1 500-502
+rtl/memory/sram_banked.sv
+  s_59b4d00a09e544::t_25fbeddf167f78 90-93
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "5340d0658341e3343e190f2bb049e55b09e2261a",
+  "prompts": {},
+  "sessions": {
+    "s_59b4d00a09e544": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22d5d-d50f-7751-a0fd-040805c863a0",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "Zeb Taylor <zceboys@gmail.com>"
+    }
+  }
+}
