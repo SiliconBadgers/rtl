@@ -1,0 +1,23 @@
+reports/2026-11-30-memory-hbm/hbm-final512.json
+  s_59b4d00a09e544::t_a909a59eacef43 1-151
+reports/2026-11-30-memory-hbm/hbm.json
+  s_59b4d00a09e544::t_059b8191eb8d2e 1-714
+reports/2026-11-30-memory-hbm/memory.json
+  s_59b4d00a09e544::t_709ad8534a62c6 1-1312
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "295a57e6c7be827e5d06aaadb0e7cb5de150e5c0",
+  "prompts": {},
+  "sessions": {
+    "s_59b4d00a09e544": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22d5d-d50f-7751-a0fd-040805c863a0",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "Zeb Taylor <zceboys@gmail.com>"
+    }
+  }
+}
