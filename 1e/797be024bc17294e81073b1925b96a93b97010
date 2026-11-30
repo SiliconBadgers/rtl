@@ -1,0 +1,58 @@
+README.md
+  s_59b4d00a09e544::t_84a71c2afa4dbc 32-39
+tb/memory/README.md
+  s_59b4d00a09e544::t_2cfebdfdbf4a14 1,5-6,16,31,41-42,58,117-119,123-124,126-127
+  s_59b4d00a09e544::t_84a71c2afa4dbc 3-4,9-10,12,14-15,17-30,35-40,43-57,59-116,135-154,157-160
+  s_59b4d00a09e544::t_23d3b0101b39f6 7-8,32-34,120-122,125,128-134,155-156
+docs/memory/README.md
+  s_59b4d00a09e544::t_84a71c2afa4dbc 5-10
+rtl/memory/sram_banked.sv
+  s_59b4d00a09e544::t_1c7c21ed517423 32,116-117
+  s_59b4d00a09e544::t_4866d423da8e03 2-4,17-18
+SETUP.md
+  s_59b4d00a09e544::t_84a71c2afa4dbc 65-79
+docs/memory/hbm_wrapper_spec.md
+  s_59b4d00a09e544::t_4da648b35087b0 1-57,59-167,172-287
+  s_59b4d00a09e544::t_8caccf9b4ed7b5 58,168-171,288-291
+tb/memory/hbm_path/README.md
+  s_59b4d00a09e544::t_ddc9816103f012 15-16,25-27,53,74-78,107-108
+  s_59b4d00a09e544::t_84a71c2afa4dbc 1-2,4-7,11-14,17-24,28-52,57-70,79-106,109-110
+  s_59b4d00a09e544::t_8caccf9b4ed7b5 3,8-10,71-73
+  s_59b4d00a09e544::t_23d3b0101b39f6 54-56
+docs/memory/START-HERE.md
+  s_59b4d00a09e544::t_84a71c2afa4dbc 27-33
+docs/memory/hbm_controller_spec.md
+  s_59b4d00a09e544::t_4da648b35087b0 1-238
+  s_59b4d00a09e544::t_8caccf9b4ed7b5 239-241
+tb/memory/sram_banked_tb.sv
+  s_59b4d00a09e544::t_1c7c21ed517423 96-107,213,219,224-225,230,416-417,518-522
+  s_59b4d00a09e544::t_8c310aa6e88226 1-95,108-212,214-218,220-223,226-229,231-415,418-517,523-530
+  s_59b4d00a09e544::t_5c80e3f380a593 531
+docs/memory/memory_unit_spec.md
+  s_59b4d00a09e544::t_4da648b35087b0 1-4,6-184,195-368,372-382
+  s_59b4d00a09e544::t_8caccf9b4ed7b5 5,185-194,369-371
+Makefile
+  s_59b4d00a09e544::t_b3f5759db22b81 47
+  s_59b4d00a09e544::t_d60462ae3c6757 48-59
+tb/memory/memory_unit_arbiter_tb.sv
+  s_59b4d00a09e544::t_1c7c21ed517423 1-754
+  s_59b4d00a09e544::t_690ad5a4bff9a9 755
+scripts/memory_unit.py
+  s_59b4d00a09e544::t_4ccf979a503137 1-483
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "1e797be024bc17294e81073b1925b96a93b97010",
+  "prompts": {},
+  "sessions": {
+    "s_59b4d00a09e544": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22d5d-d50f-7751-a0fd-040805c863a0",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "Zeb Taylor <zceboys@gmail.com>"
+    }
+  }
+}
