@@ -246,7 +246,7 @@ module sram_banked_tb;
     if (due && accepting) begin
       complete_accept++;
       if (pending_write && sram_rd_req_o && !sram_transpose_o &&
-          pending_address == sram_addr_o) begin
+          pending_address == sram_addr_o / ROW_BYTES * ROW_BYTES) begin
         forwarding++;
       end
     end
@@ -262,7 +262,7 @@ module sram_banked_tb;
       pending_tag = sram_tag_o;
       pending_write = sram_wr_req_o;
       pending_transpose = sram_transpose_o;
-      pending_address = sram_addr_o;
+      pending_address = sram_transpose_o ? sram_addr_o : sram_addr_o / ROW_BYTES * ROW_BYTES;
       pending_width = sram_element_width_o;
       pending_data = sram_wdata_o;
       pending_enables = sram_wr_be_o;
@@ -403,10 +403,10 @@ module sram_banked_tb;
         transaction(TagMm, 0, row_address);
       end
       for (int unsigned lane = 0; lane < NUM_LANES; lane++) begin
-        transaction(vec_lane_tag(LANE_IDX_BITS'(lane)), 1, row_address, 0, ElementReserved,
-                    LANE_BYTES, lane * LANE_BYTES);
+        transaction(vec_lane_tag(LANE_IDX_BITS'(lane)), 1, row_address + lane * LANE_BYTES, 0,
+                    ElementReserved, LANE_BYTES, lane * LANE_BYTES);
         transaction(TagMm, 0, row_address);
-        transaction(vec_lane_tag(LANE_IDX_BITS'(lane)), 0, row_address);
+        transaction(vec_lane_tag(LANE_IDX_BITS'(lane)), 0, row_address + lane * LANE_BYTES);
       end
     end
     drain();
@@ -426,7 +426,7 @@ module sram_banked_tb;
     transaction(TagMm, 0, 0);
     transaction(TagMatrix, 0, BANK_WORD_BYTES * 3, 1, Element16);
     if (!missing_stall) begin
-      request(TagVec2, 0, ROW_BYTES * 7);
+      request(TagVec2, 0, ROW_BYTES * 7 + 2 * LANE_BYTES);
       step();
       if (last_accepted || pending_delay != 1 || !sram_rd_req_o) begin
         $fatal(1, "MISSING_STALL");
@@ -454,7 +454,8 @@ module sram_banked_tb;
       end
       reset_transpose_second++;
       reset_fixture();
-      transaction(TagVec3, 1, tile_bases[2] + ROW_BYTES * 31);
+      transaction(TagVec3, 1, tile_bases[2] + ROW_BYTES * 31 + 3 * LANE_BYTES, 0, ElementReserved,
+                  LANE_BYTES, 3 * LANE_BYTES);
       if (pending_delay != 1 || !pending_write || !last_accepted) begin
         $fatal(1, "RESET_WRITE_NOT_OBSERVED");
       end
@@ -494,6 +495,10 @@ module sram_banked_tb;
     request(TagMm, 0, SRAM_BYTES);
     expect_fault();
     request(TagMm, 1, 1);
+    expect_fault();
+    request(TagVec1, 0, 0);
+    expect_fault();
+    request(TagVec1, 0, LANE_BYTES + 1);
     expect_fault();
     request(req_tag_e'('1), 0, 0);
     expect_fault();

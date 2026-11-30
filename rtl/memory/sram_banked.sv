@@ -87,6 +87,10 @@ module sram_banked
           request_invalid = 1'b1;
         end
       endcase
+    end else if (tag_i inside {[TagVec0 : TagVec3]}) begin
+      // Vector addresses select a lane, while bank addressing still uses the row.
+      request_invalid |= addr_i[ROW_OFFSET_BITS-1:0] !=
+                         ROW_OFFSET_BITS'((int'(tag_i) - int'(TagVec0)) * LANE_BYTES);
     end else begin
       request_invalid |= (addr_i[ROW_OFFSET_BITS-1:0] != '0);
     end
