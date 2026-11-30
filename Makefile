@@ -44,3 +44,16 @@ test-f2-hbm-latency:
 
 test-f2-hbm-latency-cae:
 	$(RUN_PYTHON) scripts/f2_hbm.py remote --bench latency $(F2_HBM_ARGS)
+
+.PHONY: test-memory-unit
+MEMORY_UNIT_ARGS ?=
+test-memory-unit:
+	$(RUN_PYTHON) scripts/memory_unit.py $(MEMORY_UNIT_ARGS)
+
+.PHONY: test-hbm-path test-hbm-path-cae
+HBM_PATH_ARGS ?=
+test-hbm-path:
+	$(RUN_PYTHON) scripts/hbm_path.py $(HBM_PATH_ARGS)
+
+test-hbm-path-cae:
+	$(RUN_PYTHON) scripts/hbm_path_remote.py $(HBM_PATH_ARGS)

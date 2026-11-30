@@ -62,6 +62,21 @@ are written under `build/matrix_unit/vcs/`. See
 [the test instructions](tb/compute/Matrix_Unit/README.md) for failure injection,
 reset prerequisites, configuration selection and result counts.
 
+## Memory regressions
+
+```sh
+make test-memory-unit
+make test-memory-unit MEMORY_UNIT_ARGS="--widths 512 --seeds 7 --mode positive"
+```
+
+See the [memory-unit regression guide](tb/memory/README.md) for fixture coverage,
+configuration selection, and results under `build/memory_unit/vcs/`.
+
+The [HBM subsystem regression](tb/memory/hbm_path/README.md) checks the HBM
+controller, F2 wrapper, and the transfer path from the vendor HBM model through
+the memory unit and SRAM arbiter. The wrapper and transfer tests use the pinned
+vendor bundle prepared by `make prepare-f2-hbm`.
+
 ## Default test entry point
 
 `make test` runs the same current Matrix Unit regression as
