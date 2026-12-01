@@ -1,0 +1,74 @@
+tb/compute/Vector_Unit/vector_unit_tb.sv
+  s_1c7b0c4c3c9d38::t_6d8385094c79d8 1-250,254-270,272-310,312-321,337-339,341-357,359-361,366-373
+  s_1c7b0c4c3c9d38::t_476e2a02206359 251-253,271,336,362-365
+  s_1c7b0c4c3c9d38::t_8cc6cccab5a876 311,322-335,340,358
+rtl/memory/sram_arbiter/sram_arbiter.sv
+  s_1c7b0c4c3c9d38::t_34d2e905153e1f 29,53,112,167-168,273,277-283
+  s_1c7b0c4c3c9d38::t_42ff119f0dd7f5 284
+tb/memory/sram_arbiter/sram_arbiter_tb.sv
+  s_1c7b0c4c3c9d38::t_34d2e905153e1f 71,142,162,227-229,265,329-330,457-459
+tb/compute/Vector_Unit/vec_simd_tb.sv
+  s_1c7b0c4c3c9d38::t_8ed1ebdc2616fa 73
+  s_1c7b0c4c3c9d38::t_9108e26e1d62f9 4-5,68-71
+  s_1c7b0c4c3c9d38::t_a5009d7e63e173 3
+tb/memory/memory_unit_arbiter_tb.sv
+  s_1c7b0c4c3c9d38::t_34d2e905153e1f 186,206
+rtl/compute/Vector_Unit/register_file.sv
+  s_1c7b0c4c3c9d38::t_9108e26e1d62f9 32-36
+  s_1c7b0c4c3c9d38::t_a5009d7e63e173 37,113,127-130
+  s_1c7b0c4c3c9d38::t_5beb784600187c 131
+tb/compute/Vector_Unit/run_tests.sh
+  s_1c7b0c4c3c9d38::t_2a8f101422fbc0 2,7-9,13,18-35,41-42,45-46,48,52,57-62,64,76,78,80,82,85,92-99,101-105,108-114,117-127,129-130,134,137-139,141-143,146-147
+  s_1c7b0c4c3c9d38::t_476e2a02206359 12,14,17,40,43-44,47,49-51,53-54,66-73,79,81,88
+docs/compute/START-HERE.md
+  s_1c7b0c4c3c9d38::t_38ac1746c623e8 36-38
+tb/compute/Vector_Unit/README.md
+  s_1c7b0c4c3c9d38::t_2a8f101422fbc0 19,26-27,30,33-35
+docs/compute/vector_unit_io_scheme.md
+  s_1c7b0c4c3c9d38::t_02b6fee6094aef 1-4,9-12,14-17,19-22,26,28-33,49-53
+  s_1c7b0c4c3c9d38::t_38ac1746c623e8 5-8,13,18,23-25,27,34-48
+rtl/compute/Vector_Unit/vector_unit.sv
+  s_1c7b0c4c3c9d38::t_02b6fee6094aef 352-369
+  s_1c7b0c4c3c9d38::t_a8b662c5952db2 131-134,139,142,150
+  s_1c7b0c4c3c9d38::t_9108e26e1d62f9 5-6,8-15,17-27,225,227-236,238-244
+  s_1c7b0c4c3c9d38::t_8c79b98168da24 2-4,7,16,28-30,34-38,41-49,52-56,58-64,72,74,76-80,82-88,105,108-110,112,115-130,135-136,138,143-149,151-175,180-193,195-201,204-214,221-224,226,245-253,258-262,264-275,280-286,288-295,298-305,308-309,315-332,335-336,338-351,370
+  s_1c7b0c4c3c9d38::t_8ed1ebdc2616fa 1,31-33,39,50,57,65,68-71,73,75,81,89-92,106,137,140-141,194,202-203,215-220,237,254-257,263,276-279,287,296-297,306-307,333-334,337
+  s_1c7b0c4c3c9d38::t_38ac1746c623e8 66-67,93-104,107,111
+  s_1c7b0c4c3c9d38::t_8cc6cccab5a876 113-114
+  s_1c7b0c4c3c9d38::t_78084630d57062 40,51,176-179,310-314
+rtl/compute/Vector_Unit/vec_simd.sv
+  s_1c7b0c4c3c9d38::t_9108e26e1d62f9 20-23,131-140,144-148,150-155,157-162,164
+  s_1c7b0c4c3c9d38::t_8ed1ebdc2616fa 24,282
+rtl/memory/sram_arbiter/sram_arbiter_pkg.sv
+  s_1c7b0c4c3c9d38::t_34d2e905153e1f 22,40-41,43,45
+rtl/memory/sram_arbiter/sram_arb_req_mux.sv
+  s_1c7b0c4c3c9d38::t_34d2e905153e1f 3-4,20,67-68,73
+rtl/memory/sram_arbiter/sram_arb_port_ctrl.sv
+  s_1c7b0c4c3c9d38::t_34d2e905153e1f 28-29,63,65-70,73
+rtl/memory/sram_arbiter/sram_arb_addr_decode.sv
+  s_1c7b0c4c3c9d38::t_0922226f181896 16,21-22
+  s_1c7b0c4c3c9d38::t_34d2e905153e1f 30
+Makefile
+  s_1c7b0c4c3c9d38::t_476e2a02206359 36-38
+  s_1c7b0c4c3c9d38::t_8fb0e825c1c190 11
+  s_1c7b0c4c3c9d38::t_2a8f101422fbc0 28-29,34-35
+  s_1c7b0c4c3c9d38::t_e861e3ee9a9b77 39
+tb/memory/hbm_path_tb.sv
+  s_1c7b0c4c3c9d38::t_34d2e905153e1f 142,162
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "333b928ae4faeaeb156b63efbd67da7b6cda85bb",
+  "prompts": {},
+  "sessions": {
+    "s_1c7b0c4c3c9d38": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a23223-bc8b-7c83-9852-dc5127d81ac4",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Zeb Taylor <zceboys@gmail.com>"
+    }
+  }
+}
