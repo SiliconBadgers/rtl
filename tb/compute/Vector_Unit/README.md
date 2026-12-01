@@ -16,35 +16,23 @@ fewer than 139 checks run.
 
 ## Run
 
-From the repository root, with Synopsys VCS `Y-2026.03_Full64` and uv (on CAE, run
+From the repository root, with Synopsys VCS `Y-2026.03_Full64` and Python 3.11+ (on CAE, run
 `module load synopsys/vcs-mx/2026.03` first; see [the setup guide](../../../SETUP.md)):
 
 ```sh
 make test-vector-unit
 ```
 
-With ModelSim or Questa (`vlib`, `vlog`, `vsim` on PATH) and Python 3.11+:
+The standalone negative check makes the testbench expect one wrong value. The
+run reports `status=FAIL` and preserves the simulator's nonzero exit status.
 
 ```sh
-bash tb/compute/Vector_Unit/run_tests.sh --sim modelsim
+bash tb/compute/Vector_Unit/run_tests.sh --inject-failure
 ```
 
-Interactive ModelSim session (GUI or console), from the repository root:
-
-```sh
-vsim -do tb/compute/Vector_Unit/run_modelsim.do
-```
-
-Negative check: `--inject-failure` makes the testbench expect one wrong value, so the
-run must report `status=FAIL` and the runner must exit 1.
-
-```sh
-bash tb/compute/Vector_Unit/run_tests.sh --sim modelsim --inject-failure
-```
-
-Results are written to `build/vector_unit/<sim>/summary.md`, with the simulator output
-in `build/vector_unit/<sim>/logs/vec_simd_tb.log` and the compile output in
-`build/vector_unit/<sim>/build.log`.
+The default results are in `build/vector_unit/vcs/summary.md`. The injected
+run writes to `build/vector_unit/inject_error/vcs/`. Each directory also
+contains the compiler log and the simulator log under `logs/`.
 
 Run the [Vector command engine](../../../docs/compute/vector_unit_io_scheme.md)
 with its SRAM arbiter and banked SRAM from the repository root. This suite uses

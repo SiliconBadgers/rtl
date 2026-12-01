@@ -1,9 +1,8 @@
 // Self-checking directed testbench for vec_simd with NumLanes = 4.
 //
-// There is no register load port yet, so every value is built with commands,
-// starting from all-zero registers. Results are read from u_register_file through
-// the hierarchy. Each run() presents one command, holds it until done_o or
-// error_o (bounded by CMD_TIMEOUT_CYCLES) and checks whether it faulted.
+// The test builds every input with SIMD commands from all-zero registers and reads
+// results from u_register_file through the hierarchy. Each run() holds one
+// command until done_o or error_o, bounded by CMD_TIMEOUT_CYCLES.
 //
 // Covered: SETVL, scalar and vector ADD/SUB, IOTA, PERMUTE, EQ/LT with a masked
 // ADD, PAND, PNOT (lanes >= VL kept), vector and scalar SELECT, CAST I32<->F32,
@@ -66,7 +65,12 @@ module vec_simd_tb;
     .valid_i(valid),
     .command_i(command),
     .strict_i(strict),
+    .memory_reg_i('0),
+    .memory_write_i(1'b0),
+    .memory_wdata_i('0),
+    .memory_rdata_o(),
     .done_o(done),
+    .vector_result_o(),
     .error_o(error),
     .faulted_o(faulted),
     .busy_o(busy),

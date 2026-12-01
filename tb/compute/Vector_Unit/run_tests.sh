@@ -1,170 +1,147 @@
 #!/usr/bin/env bash
-# Regression runner for the SIMD vector unit (rtl/compute/Vector_Unit, top vec_simd).
-# Builds and runs vec_simd_tb, requires exactly one "status=PASS" RESULT line and a
-# zero simulator exit status, and exits nonzero on a compile error, a failed or
-# missing result, or a timeout.
-#
-# Usage, from anywhere inside the repository:
-#   bash tb/compute/Vector_Unit/run_tests.sh [options]
-#   make test-vector-unit VECTOR_UNIT_ARGS="[options]"
-#
-# Options:
-#   --sim vcs|modelsim  simulator (default: vcs, the project's required simulator;
-#                       modelsim uses vlib/vlog/vsim from PATH, also Questa)
-#   --timeout SECONDS   wall-clock limit per build and per run (default: 600)
-#   --inject-failure    the testbench corrupts one expected value on purpose, so
-#                       the run must fail and this script must exit 1
-#   --out DIR           output directory (default: build/vector_unit)
-#
-# Outputs: DIR/<sim>/build.log, DIR/<sim>/logs/vec_simd_tb.log and DIR/<sim>/summary.md.
-# Requires: Bash 3.2+, Python 3.11+, Git, and either
-#   VCS Y-2026.03_Full64 with uv 0.12.23+ (on CAE: module load synopsys/vcs-mx/2026.03), or
-#   ModelSim / Questa (vlib, vlog, vsim on PATH).
+# Run the directed SIMD test or the SRAM-connected Vector test on pinned VCS.
 
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
-TB_DIR="tb/compute/Vector_Unit"
-TB_TOP="vec_simd_tb"
-RTL_LIST="rtl/compute/Vector_Unit/vec_simd.f"
+TB_DIR="$ROOT/tb/compute/Vector_Unit"
+RTL_DIR="$ROOT/rtl/compute/Vector_Unit"
+PYTHON_BIN="${PYTHON:-python3}"
 
-sim="vcs"
 run_timeout=600
-inject=0
-out="build/vector_unit"
-
+integration=0
+negative=""
+out=""
 while [[ $# -gt 0 ]]; do
   case "$1" in
-    --sim) sim="$2"; shift 2 ;;
-    --timeout) run_timeout="$2"; shift 2 ;;
-    --inject-failure) inject=1; shift ;;
-    --out) out="$2"; shift 2 ;;
-    -h | --help) sed -n '2,22p' "$0"; exit 0 ;;
+    --integration) integration=1; shift ;;
+    --timeout) run_timeout="${2:?--timeout requires seconds}"; shift 2 ;;
+    --out) out="${2:?--out requires a directory}"; shift 2 ;;
+    --inject-failure) negative="inject_error"; shift ;;
+    --missing-reset) negative="missing_reset"; shift ;;
+    --missing-stall) negative="missing_stall"; shift ;;
+    -h | --help)
+      cat <<'HELP'
+Usage: run_tests.sh [--integration] [--timeout SECONDS] [--out DIR]
+
+--integration     Run the Vector engine and banked SRAM instead of standalone SIMD.
+--timeout SECONDS Limit compilation and simulation separately (default 600).
+--out DIR         Set the base result directory.
+--inject-failure  Check standalone SIMD detects an incorrect expected result.
+--missing-reset   Check the integration suite requires an in-flight reset.
+--missing-stall   Check the integration suite requires Memory/Vector contention.
+HELP
+      exit 0
+      ;;
     *) echo "run_tests.sh: unknown option $1" >&2; exit 2 ;;
   esac
 done
 
-case "$sim" in
-  vcs)
-    PYTHON_CMD=("${UV:-uv}" run --locked --project "$ROOT" "${PYTHON:-python3}")
-    required_tools=("${UV:-uv}" git)
-    ;;
-  modelsim)
-    PYTHON_CMD=("${PYTHON:-python3}")
-    required_tools=(vlib vlog vsim git "${PYTHON:-python3}")
-    ;;
-  *) echo "run_tests.sh: --sim must be vcs or modelsim" >&2; exit 2 ;;
-esac
-for tool in "${required_tools[@]}"; do
-  command -v "$tool" > /dev/null || { echo "run_tests.sh: $tool not found on PATH" >&2; exit 2; }
-done
-"${PYTHON_CMD[@]}" -c 'import sys; assert sys.version_info >= (3, 11), "Python 3.11+ required"'
+if [[ "$integration" == 1 ]]; then
+  if [[ "$negative" == inject_error ]]; then
+    echo "--inject-failure applies to the standalone SIMD test" >&2
+    exit 2
+  fi
+  top="vector_unit_tb"
+  out="${out:-build/vector_sram}"
+else
+  if [[ "$negative" == missing_* ]]; then
+    echo "--missing-reset and --missing-stall apply to --integration" >&2
+    exit 2
+  fi
+  top="vec_simd_tb"
+  out="${out:-build/vector_unit}"
+fi
 
 cd "$ROOT"
-work="$("${PYTHON_CMD[@]}" -c 'from pathlib import Path; import sys; print(Path(sys.argv[1]).resolve())' "$out/$sim")"
-rm -rf "$work"
-mkdir -p "$work/logs" "$work/build"
+"$PYTHON_BIN" -c 'import sys; assert sys.version_info >= (3, 11), "Python 3.11+ required"'
+work="$("$PYTHON_BIN" -c 'from pathlib import Path; import sys; print(Path(sys.argv[1]).resolve())' \
+    "$out${negative:+/$negative}/vcs")"
+mkdir -p "$work/logs"
+build_dir="$(mktemp -d "$work/build.XXXXXX")"
+log="$work/logs/$top.log"
 
-# Absolute source list, so the simulator can run from the build directory.
+# The VCS compiler executes in its own directory and needs absolute paths.
 sources=()
+if [[ "$integration" == 1 ]]; then
+  arbiter="$ROOT/rtl/memory/sram_arbiter"
+  sources+=("$arbiter/sram_arbiter_pkg.sv")
+  for file in "$arbiter"/*.sv; do
+    [[ "$file" == "$arbiter/sram_arbiter_pkg.sv" ]] || sources+=("$file")
+  done
+  sources+=("$ROOT/rtl/memory/sram_banked.sv")
+fi
 while IFS= read -r line; do
   line="${line%%//*}"
-  line="$(echo "$line" | tr -d '[:space:]')"
+  line="${line//[[:space:]]/}"
   [[ -n "$line" ]] && sources+=("$ROOT/$line")
-done < "$RTL_LIST"
-sources+=("$ROOT/$TB_DIR/$TB_TOP.sv")
+done < "$RTL_DIR/vec_simd.f"
+if [[ "$integration" == 1 ]]; then
+  sources+=("$RTL_DIR/vector_unit.sv")
+fi
+sources+=("$TB_DIR/$top.sv")
 
 plusargs=()
-[[ "$inject" -eq 1 ]] && plusargs+=("+inject_error=1")
-
+[[ -n "$negative" ]] && plusargs+=("+$negative=1")
 commit="$(git rev-parse HEAD)"
 dirty=""
-if [[ -n "$(git status --porcelain -- rtl/compute/Vector_Unit "$TB_DIR" Makefile)" ]]; then
+if [[ -n "$(git status --porcelain -- rtl/compute/Vector_Unit rtl/memory "$TB_DIR" Makefile)" ]]; then
   dirty=" (with uncommitted changes to the tested sources)"
 fi
 
-build_dir="$work/build"
-log="$work/logs/$TB_TOP.log"
-timeout_cmd=("${PYTHON_CMD[@]}" "$ROOT/scripts/run_with_timeout.py" --timeout "$run_timeout")
+compile_rc=0
+sim_rc=0
+(
+  cd "$build_dir"
+  "$PYTHON_BIN" "$ROOT/scripts/vcs.py" --timeout "$run_timeout" \
+    --elapsed-file "$build_dir/build.elapsed" compile -top "$top" \
+    "${sources[@]}" -Mdir="$build_dir/csrc" -o "$build_dir/simv"
+) > "$work/build.log" 2>&1 || compile_rc=$?
 
-set +e
-if [[ "$sim" == vcs ]]; then
-  sim_version="$("${PYTHON_CMD[@]}" scripts/vcs.py check)"
+counts=""
+sim_elapsed="-"
+ran=0
+if [[ "$compile_rc" == 0 ]]; then
+  ran=1
   (
     cd "$build_dir"
-    "${PYTHON_CMD[@]}" "$ROOT/scripts/vcs.py" --timeout "$run_timeout" \
-      --elapsed-file "$build_dir/build.elapsed" compile -top "$TB_TOP" \
-      "${sources[@]}" -Mdir="$build_dir/csrc" -o "$build_dir/simv"
-  ) > "$work/build.log" 2>&1
-  build_rc=$?
-  if [[ "$build_rc" -eq 0 ]]; then
-    (
-      cd "$build_dir"
-      "${PYTHON_CMD[@]}" "$ROOT/scripts/vcs.py" --timeout "$run_timeout" \
-        --elapsed-file "$log.elapsed" run "$build_dir/simv" ${plusargs[@]+"${plusargs[@]}"}
-    ) > "$log" 2>&1
-    rc=$?
-  fi
-else
-  sim_version="$(vsim -version 2>&1 | head -n 1)"
-  (
-    cd "$build_dir"
-    vlib work && "${timeout_cmd[@]}" --elapsed-file "$build_dir/build.elapsed" \
-      vlog -sv -work work "${sources[@]}"
-  ) > "$work/build.log" 2>&1
-  build_rc=$?
-  if [[ "$build_rc" -eq 0 ]]; then
-    (
-      cd "$build_dir"
-      "${timeout_cmd[@]}" --elapsed-file "$log.elapsed" \
-        vsim -c -onfinish exit -work work "$TB_TOP" ${plusargs[@]+"${plusargs[@]}"} -do "run -all; quit -f"
-    ) > "$log" 2>&1
-    rc=$?
-  fi
-fi
-set -e
-
-if [[ "$build_rc" -ne 0 ]]; then
-  verdict="FAIL (build exit $build_rc, see $work/build.log)"
-  elapsed="-"
-  counts=""
-else
-  elapsed="$(cat "$log.elapsed" 2> /dev/null || echo "-")"
-  results="$(grep -c '^\(# \)\{0,1\}RESULT ' "$log" || true)"
-  result_line="$(grep -m 1 '^\(# \)\{0,1\}RESULT ' "$log" || true)"
-  result_line="${result_line#\# }"
-  counts="${result_line#RESULT * }"
-  if [[ "$rc" -eq 124 || "$rc" -eq 137 ]]; then
-    verdict="FAIL (timeout after ${run_timeout}s)"
-  elif [[ "$rc" -ne 0 ]]; then
-    verdict="FAIL (exit $rc)"
-  elif [[ "$results" -ne 1 ]]; then
-    verdict="FAIL ($results RESULT lines)"
-  elif [[ " $result_line " != *" status=PASS "* ]]; then
-    verdict="FAIL (status)"
-  elif grep -q '^\(# \)\{0,1\}\*\* Fatal' "$log"; then
-    verdict="FAIL (fatal in log)"
-  else
-    verdict="PASS"
-  fi
+    "$PYTHON_BIN" "$ROOT/scripts/vcs.py" --timeout "$run_timeout" \
+      --elapsed-file "$build_dir/run.elapsed" run "$build_dir/simv" ${plusargs[@]+"${plusargs[@]}"}
+  ) > "$log" 2>&1 || sim_rc=$?
+  sim_elapsed="$(cat "$build_dir/run.elapsed" 2>/dev/null || echo '-')"
+  results="$(grep -c '^RESULT ' "$log" || true)"
+  result="$(grep -m 1 '^RESULT ' "$log" || true)"
+  counts="${result#RESULT }"
 fi
 
-echo "${verdict%% *}  $TB_TOP lanes=4 ${elapsed}s  $counts"
+compile_elapsed="$(cat "$build_dir/build.elapsed" 2>/dev/null || echo '-')"
+version="$(grep -m 1 '^VCS ' "$work/build.log" || true)"
+if [[ "$compile_rc" != 0 ]]; then
+  verdict="FAIL (compile exit $compile_rc)"
+  exit_code="$compile_rc"
+elif [[ "$sim_rc" != 0 ]]; then
+  verdict="FAIL (simulation exit $sim_rc)"
+  exit_code="$sim_rc"
+elif [[ "$results" != 1 || " $result " != *" status=PASS "* ]] || grep -q '^Fatal:' "$log"; then
+  verdict="FAIL (missing or unsuccessful RESULT)"
+  exit_code=1
+else
+  verdict="PASS"
+  exit_code=0
+fi
 
 {
-  echo "# vec_simd regression"
+  echo "# $top regression"
   echo
   echo "- Commit: \`$commit\`$dirty"
-  echo "- Simulator: $sim_version"
-  [[ "$inject" -eq 1 ]] && echo "- Mode: --inject-failure (the run is expected to fail)"
-  echo "- Planned: 1, run: $([[ "$build_rc" -eq 0 ]] && echo 1 || echo 0)," \
-    "passed: $([[ "$verdict" == PASS ]] && echo 1 || echo 0)," \
-    "failed: $([[ "$verdict" == PASS ]] && echo 0 || echo 1), skipped: 0"
+  echo "- Simulator: ${version:-unavailable}"
+  echo "- Mode: ${negative:-normal}"
+  echo "- Planned: 1, run: $ran, passed: $((exit_code == 0)), failed: $((ran && exit_code != 0)), skipped: $((1-ran))"
   echo
-  echo "| Configuration | Result | Elapsed (s) | Counts from the RESULT line |"
-  echo "| --- | --- | --- | --- |"
-  echo "| $TB_TOP NumLanes=4 | $verdict | $elapsed | ${counts:-no RESULT line} |"
+  echo "| Configuration | Result | Compile (s) | Simulation (s) | Counts |"
+  echo "| --- | --- | --- | --- | --- |"
+  echo "| $top NumLanes=4 | $verdict | $compile_elapsed | $sim_elapsed | ${counts:-no RESULT line} |"
 } > "$work/summary.md"
 
-echo "Summary: $work/summary.md"
-[[ "$verdict" == PASS ]]
+printf '%s  %s lanes=4 %ss %s\nSummary: %s\n' "$verdict" "$top" "$sim_elapsed" "$counts" "$work/summary.md"
+exit "$exit_code"
