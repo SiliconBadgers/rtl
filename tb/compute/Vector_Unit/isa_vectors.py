@@ -1,9 +1,12 @@
 """Generate directed SIMD cases from the signature catalogue."""
 
+import argparse
 import math
 import re
 import struct
 from pathlib import Path
+
+from isa_differential import numeric_cases
 
 ROOT = Path(__file__).resolve().parents[3]
 FAMILIES = ("CONTROL", "ALU", "PRODUCT", "REDUCE", "CAST", "SPECIAL", "DATA")
@@ -444,21 +447,48 @@ def cases():
         yield directed(name, cmd, error=1)
 
 
+def pad_directed(entry, lanes):
+    name, cmd, strict, error, sat, vl, predicate, a, b, c, d, second, mask, start_vl = entry
+    if name == "invalid_permute_index_is_atomic":
+        b = [3, lanes, 1, 0]
+    if lanes > LANES:
+        extra = lanes - LANES
+        a = a + ([OLD] if (cmd >> 13) & 31 == 4 else [0]) * extra
+        b = b + [0] * extra
+        c = c + [0] * extra
+        d = d + [OLD] * extra
+        second = second + [OLD] * extra
+    # Saturation counters grow with the physical lane count.
+    sat = sum(((sat >> (3 * stage)) & 7) << (lanes.bit_length() * stage) for stage in range(4))
+    return name, cmd, strict, error, sat, vl, predicate, a, b, c, d, second, mask, start_vl
+
+
+def print_case(entry):
+    name, cmd, strict, error, sat, vl, predicate, a, b, c, d, second, mask, start_vl = entry
+    print(
+        name,
+        f"{cmd:08x}",
+        strict,
+        error,
+        f"{sat:x}",
+        vl,
+        f"{predicate:x}",
+        f"{mask:x}",
+        start_vl,
+        *(f"{value:016x}" for cells in (a, b, c, d, second) for value in cells),
+    )
+
+
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--lanes", choices=(4, 8), default=LANES, type=int)
+    parser.add_argument("--seed", type=int)
+    args = parser.parse_args()
     for entry in cases():
-        name, cmd, strict, error, sat, vl, predicate, a, b, c, d, second, mask, start_vl = entry
-        print(
-            name,
-            f"{cmd:08x}",
-            strict,
-            error,
-            f"{sat:03x}",
-            vl,
-            f"{predicate:x}",
-            f"{mask:x}",
-            start_vl,
-            *(f"{value:016x}" for cells in (a, b, c, d, second) for value in cells),
-        )
+        print_case(pad_directed(entry, args.lanes))
+    if args.seed is not None:
+        for entry in numeric_cases(signatures(), word, OLD, args.lanes, args.seed, alu):
+            print_case(entry)
 
 
 if __name__ == "__main__":

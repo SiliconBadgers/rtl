@@ -7,7 +7,7 @@ Tests for the SIMD vector unit in `rtl/compute/Vector_Unit` (top `vec_simd`; sou
 | Testbench | What it checks |
 | --- | --- |
 | `vector_unit_tb.sv` | Vector command decode, real SRAM, 8-/16-/32-bit transpose addressing and lane slices, ADD.I32, raw SUB.I32 and FMA.F32, write milestones, Memory/Vector request contention, and reset with a read in flight. |
-| `vec_isa_tb.sv` | Executes a directed case for every catalogue signature, faults every reserved encoding, and checks representative masking, saturation, rounding, and all-or-nothing writeback cases. |
+| `vec_isa_tb.sv` | Executes a directed case for every catalogue signature, faults every reserved encoding, and compares seeded arithmetic results and faults with a Python reference at four or eight lanes. |
 | `vec_simd_tb.sv` | 139 directed checks at `NumLanes = 4`. Builds every value from zero registers through commands, then checks SETVL, scalar and vector ADD/SUB, IOTA, PERMUTE, EQ/LT with a masked ADD, PAND, PNOT (lanes at or above VL kept), vector and scalar SELECT, CAST I32↔F32, FMA.F32, DIV.F32 (multi-cycle), vector and scalar DIVMOD, RSQRT, EXP, REDUCE SUM/MAX, floating SUM signed zero at full and reduced VL (SUM.F32_F32, SUM.F16_F32), the ADD_SAT saturation count, an illegal command, the sticky fault, reset recovery, divide by zero writing nothing and SETVL above `NumLanes`. |
 
 A check is one comparison of a register, flag or counter with its expected value; a
@@ -65,18 +65,31 @@ compile and simulation logs, and summary under `build/vector_isa`. The
 `commands` count covers only tested instructions. The `checks` count includes
 result lane, predicate, scalar, status, saturation, and setup comparisons.
 
-Run the failure-path check in its own output directory. An intentional
-destination mismatch must produce `status=FAIL` and a nonzero exit.
+Set `SIMD_ISA_SEED` to add 18 operand patterns per arithmetic signature.
+Patterns include small values, near-limit values, and full-width bit patterns.
+The reference uses exact integer and rational arithmetic, with direct IEEE
+F16/F32 rounding. The EXP and RSQRT cases use Decimal results checked at two
+precisions before comparison. To run with eight physical lanes and use all eight
+in the seeded patterns:
+
+```sh
+SIMD_ISA_LANES=8 SIMD_ISA_SEED=7 SIMD_ISA_OUT=build/vector_isa_8_seed7 \
+  bash tb/compute/Vector_Unit/run_isa_tests.sh
+```
+
+Run failure-path checks in separate output directories. Both an intentional
+destination mismatch and a skipped reset must produce `status=FAIL` and a
+nonzero exit.
 
 ```sh
 SIMD_ISA_OUT=build/vector_isa_negative bash tb/compute/Vector_Unit/run_isa_tests.sh --inject-failure
+SIMD_ISA_OUT=build/vector_isa_missing_reset \
+  bash tb/compute/Vector_Unit/run_isa_tests.sh --inject-missing-reset
 ```
 
 ## Known limitations
 
-- Directed tests at one lane count only; no random testing and no coverage measured.
-- The arithmetic units (FP add/sub, FMA, CAST, DIV, RSQRT, EXP, integer division) were
-  checked separately against exact and MPFR reference models during development; those
-  models are not part of this regression.
+- The suite samples numeric operands and reports command and comparison counts.
+  It does not measure RTL coverage.
 - The SIMD block test checks registers through `u_dut.u_register_file`. The
   Vector command engine uses the register memory interface for its row buffers.

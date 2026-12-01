@@ -1,12 +1,14 @@
 // Runs the catalogue cases emitted by isa_vectors.py against vec_simd.
-module vec_isa_tb;
+module vec_isa_tb #(
+  parameter int NumLanes = 4
+);
   timeunit 1ns; timeprecision 1ps;
 
-  localparam int NUM_LANES = 4;
+  localparam int COUNT_WIDTH = $clog2(NumLanes + 1);
   localparam int TIMEOUT_CYCLES = 500;
   localparam logic [63:0] SENTINEL = 64'hA5A5_A5A5_A5A5_A5A5;
 
-  typedef logic [NUM_LANES-1:0][63:0] vector_t;
+  typedef logic [NumLanes-1:0][63:0] vector_t;
 
   logic clk = 0;
   logic rst_n = 0;
@@ -18,14 +20,14 @@ module vec_isa_tb;
   logic memory_write = 0;
   vector_t memory_data = '0;
   vector_t memory_read;
-  logic [2:0] sat_add, sat_sub, sat_product, sat_convert;
+  logic [COUNT_WIDTH-1:0] sat_add, sat_sub, sat_product, sat_convert;
   int checks, failures, commands, expected_cases;
-  int inject_failure;
+  int inject_failure, skip_reset;
 
   always #5 clk = ~clk;
 
   vec_simd #(
-    .NumLanes(NUM_LANES)
+    .NumLanes(NumLanes)
   ) u_dut (
     .clk_i(clk),
     .rst_ni(rst_n),
@@ -55,7 +57,7 @@ module vec_isa_tb;
   endtask
 
   task automatic run(input logic [31:0] encoded, input string name, input bit want_error = 0,
-                     input logic [11:0] want_sat = 0);
+                     input logic [4*COUNT_WIDTH-1:0] want_sat = 0);
     int cycles = 0;
     @(negedge clk);
     command = encoded;
@@ -91,7 +93,7 @@ module vec_isa_tb;
   task automatic check_vector(input logic [2:0] reg_num, input vector_t want, input string name);
     address = reg_num;
     #1;
-    for (int lane = 0; lane < NUM_LANES; lane++) begin
+    for (int lane = 0; lane < NumLanes; lane++) begin
       check(memory_read[lane] === want[lane], name, $sformatf(
             "V%0d[%0d]=%h expected %h", reg_num, lane, memory_read[lane], want[lane]));
     end
@@ -102,8 +104,8 @@ module vec_isa_tb;
     string name;
     int source, scanned, strict_case, want_error, want_vl, start_vl;
     logic [31:0] encoded;
-    logic [11:0] want_sat;
-    logic [NUM_LANES-1:0] want_pred, mask;
+    logic [4*COUNT_WIDTH-1:0] want_sat;
+    logic [NumLanes-1:0] want_pred, mask;
     vector_t a, b, c, d, second, mask_data;
 
     if (!$value$plusargs(
@@ -113,6 +115,7 @@ module vec_isa_tb;
       ))
       $fatal(1, "Missing vectors or case count");
     if (!$value$plusargs("inject_failure=%d", inject_failure)) inject_failure = 0;
+    if (!$value$plusargs("skip_reset=%d", skip_reset)) skip_reset = 0;
     source = $fopen(vectors_path, "r");
     if (source == 0) $fatal(1, "Could not open %s", vectors_path);
     while ($fscanf(
@@ -130,40 +133,48 @@ module vec_isa_tb;
     ) == 9) begin
       commands++;
       scanned = 0;
-      for (int lane = 0; lane < NUM_LANES; lane++) scanned += $fscanf(source, "%h", a[lane]);
-      for (int lane = 0; lane < NUM_LANES; lane++) scanned += $fscanf(source, "%h", b[lane]);
-      for (int lane = 0; lane < NUM_LANES; lane++) scanned += $fscanf(source, "%h", c[lane]);
-      for (int lane = 0; lane < NUM_LANES; lane++) scanned += $fscanf(source, "%h", d[lane]);
-      for (int lane = 0; lane < NUM_LANES; lane++) scanned += $fscanf(source, "%h", second[lane]);
-      if (scanned != 5 * NUM_LANES) $fatal(1, "%s: malformed operands", name);
+      for (int lane = 0; lane < NumLanes; lane++) scanned += $fscanf(source, "%h", a[lane]);
+      for (int lane = 0; lane < NumLanes; lane++) scanned += $fscanf(source, "%h", b[lane]);
+      for (int lane = 0; lane < NumLanes; lane++) scanned += $fscanf(source, "%h", c[lane]);
+      for (int lane = 0; lane < NumLanes; lane++) scanned += $fscanf(source, "%h", d[lane]);
+      for (int lane = 0; lane < NumLanes; lane++) scanned += $fscanf(source, "%h", second[lane]);
+      if (scanned != 5 * NumLanes) $fatal(1, "%s: malformed operands", name);
 
       @(negedge clk);
-      rst_n = 0;
       strict_mode = 0;
-      repeat (2) @(posedge clk);
-      @(negedge clk);
-      rst_n = 1;
+      // PAND leaves VL nonzero for the following PNOT case.
+      if (!(skip_reset && commands == 3)) begin
+        rst_n = 0;
+        repeat (2) @(posedge clk);
+        @(negedge clk);
+        rst_n = 1;
+      end
       check(u_dut.vl === 0 && faulted === 0 && busy === 0, name, "reset prerequisites");
       preload(1, a);
       preload(2, b);
       preload(3, c);
-      preload(4, encoded[17:13] == 4 ? a : {NUM_LANES{SENTINEL}});
-      preload(5, {NUM_LANES{SENTINEL}});
+      preload(4, encoded[17:13] == 4 ? a : {NumLanes{SENTINEL}});
+      preload(5, {NumLanes{SENTINEL}});
       if (start_vl != 0) begin
         run(32'h0002_4000, "SETVL 1");
         run(32'h20E2_5200, "ADD.U32 S0 = 1 + 1");
         run(32'h20E1_0800, "ADD.U32 S0 = 2 + 2");
         run(32'h20E6_5200, "ADD.U32 S1 = 1 + 1");
         run(32'h0001_0000, "SETVL S0");
+        if (NumLanes == 8) begin
+          run(32'h20E9_0800, "ADD.U32 S2 = 4 + 4");
+          run(32'h0001_4000, "SETVL S2");
+        end
         run(32'hC0B2_6000, "COPY64 S4 = all ones");
         run(32'hC0B6_6000, "COPY64 S5 = all ones");
       end
       if (mask != 0) begin
-        for (int lane = 0; lane < NUM_LANES; lane++) mask_data[lane] = 64'(mask[lane]);
+        for (int lane = 0; lane < NumLanes; lane++) mask_data[lane] = 64'(mask[lane]);
         preload(6, mask_data);
         run(32'h2484_D200, "EQ.I32 P1 = (V6 == 1)");
         run(32'h0088_2000, "PNOT P2 = !P1");
       end
+      if (start_vl == 4 && NumLanes == 8) run(32'h0001_0000, "SETVL S0");
       if (start_vl == 2) run(32'h0001_2000, "SETVL S1");
       strict_mode = strict_case != 0;
       run(encoded, name, want_error != 0, want_sat);

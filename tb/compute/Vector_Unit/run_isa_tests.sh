@@ -7,6 +7,8 @@ root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
 out="${SIMD_ISA_OUT:-$root/build/vector_isa}"
 timeout="${SIMD_ISA_TIMEOUT:-600}"
 python="${PYTHON:-python3}"
+lanes="${SIMD_ISA_LANES:-4}"
+seed="${SIMD_ISA_SEED:-}"
 cd "$root"
 mkdir -p "$out"
 out="$(cd "$out" && pwd)"
@@ -14,11 +16,15 @@ top=vec_isa_tb
 case "${1:-}" in
   "") plusargs=() ;;
   --inject-failure) plusargs=(+inject_failure=1) ;;
-  *) echo "Usage: $0 [--inject-failure]" >&2; exit 2 ;;
+  --inject-missing-reset) plusargs=(+skip_reset=1) ;;
+  *) echo "Usage: $0 [--inject-failure | --inject-missing-reset]" >&2; exit 2 ;;
 esac
 
-"$python" tb/compute/Vector_Unit/isa_vectors.py > "$out/vectors.txt"
+generator_args=(--lanes "$lanes")
+[[ -z "$seed" ]] || generator_args+=(--seed "$seed")
+"$python" tb/compute/Vector_Unit/isa_vectors.py "${generator_args[@]}" > "$out/vectors.txt"
 cases="$(wc -l < "$out/vectors.txt")"
+expected_faults="$(awk '$4 == 1 { count++ } END { print count+0 }' "$out/vectors.txt")"
 version="$("$python" scripts/vcs.py check)"
 sources=()
 while read -r source; do
@@ -33,7 +39,7 @@ set +e
 (
   cd "$out"
   "$python" "$root/scripts/vcs.py" --timeout "$timeout" --elapsed-file build.elapsed \
-    compile -top "$top" "${sources[@]}" -Mdir=csrc -o simv
+    compile -top "$top" "-pvalue+$top.NumLanes=$lanes" "${sources[@]}" -Mdir=csrc -o simv
 ) > "$out/build.log" 2>&1
 build_rc=$?
 run_rc=0
@@ -56,13 +62,15 @@ set -e
   printf -- '- Commit: `%s`\n' "$commit"
   [[ -z "$dirty" ]] || printf -- '- Source changes present\n'
   printf -- '- Simulator: %s\n' "$version"
-  printf -- '- Configuration: 4 lanes, directed cases (no seed), %s planned\n' "$cases"
-  if (( ${#plusargs[@]} != 0 )); then printf -- '- Mode: injected mismatch\n'; fi
+  printf -- '- Configuration: %s lanes, seed %s, %s planned\n' "$lanes" "${seed:-none}" "$cases"
+  printf -- '- Expected completions: %s commits, %s faults\n' "$((cases - expected_faults))" "$expected_faults"
+  if (( ${#plusargs[@]} != 0 )); then printf -- '- Mode: %s\n' "$1"; fi
   printf -- '- Build exit: %s, elapsed seconds: %s\n' "$build_rc" "$(cat "$out/build.elapsed" 2>/dev/null || echo unavailable)"
   if (( build_rc == 0 )); then
     printf -- '- Run exit: %s, elapsed seconds: %s\n' "$run_rc" "$(cat "$out/run.elapsed" 2>/dev/null || echo unavailable)"
   fi
   printf -- '- Result: %s\n' "${result:-No result line}"
+  printf -- '- Logs: [compile](build.log), [simulation](run.log), [cases](vectors.txt)\n'
 } > "$out/summary.md"
 cat "$out/summary.md"
 if (( build_rc != 0 )); then exit "$build_rc"; fi
