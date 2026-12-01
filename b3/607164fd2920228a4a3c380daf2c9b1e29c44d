@@ -1,0 +1,24 @@
+rtl/compute/Matrix_Unit/bpu_sa_sram_wrapper.sv
+  s_1c7b0c4c3c9d38::t_a5b4fcfe661d64 605-608
+tb/compute/Matrix_Unit/sram_arbiter_matrix_model.sv
+  s_1c7b0c4c3c9d38::t_b62d8c25943636 11-13,36,243
+rtl/compute/Vector_Unit/vector_unit.sv
+  s_1c7b0c4c3c9d38::t_b62d8c25943636 353-354,356-360,362-365
+  s_1c7b0c4c3c9d38::t_b4af8d7450db5c 355,361
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "b3607164fd2920228a4a3c380daf2c9b1e29c44d",
+  "prompts": {},
+  "sessions": {
+    "s_1c7b0c4c3c9d38": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a23223-bc8b-7c83-9852-dc5127d81ac4",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Zeb Taylor <zceboys@gmail.com>"
+    }
+  }
+}
