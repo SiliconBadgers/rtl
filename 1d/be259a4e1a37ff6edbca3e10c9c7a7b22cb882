@@ -1,0 +1,36 @@
+tb/compute/Vector_Unit/README.md
+  s_1c7b0c4c3c9d38::t_38ac1746c623e8 9,49-64,86,93-94
+  s_1c7b0c4c3c9d38::t_403b12831211ec 10,65-85
+tb/compute/Vector_Unit/isa_vectors.py
+  s_1c7b0c4c3c9d38::t_b565a96fc845f7 152-167,184-199,201-233,237-245,254-287,290-296,298-325,327-339,341-346,348-408,426-437
+  s_1c7b0c4c3c9d38::t_b8111cec504ce4 340
+  s_1c7b0c4c3c9d38::t_203deb914b9169 1-60,62-113,116-148,168-183,200,234-236,246-253,288-289,297,409-424,438-441
+  s_1c7b0c4c3c9d38::t_2fd5cdacaada45 114-115,326,347,425
+  s_1c7b0c4c3c9d38::t_19d1f4584ad584 61,149-151
+tb/compute/Vector_Unit/run_isa_tests.sh
+  s_1c7b0c4c3c9d38::t_f9431edd0a4d20 1-2,4-15,17-28,32-47,49-59,61-69
+  s_1c7b0c4c3c9d38::t_403b12831211ec 16,29,31,48,60
+  s_1c7b0c4c3c9d38::t_bda01378007d91 3,30
+tb/compute/Vector_Unit/vec_isa_tb.sv
+  s_1c7b0c4c3c9d38::t_299759f912adde 6-7,69,159-161,173,176-177,180-181,184-185,188
+  s_1c7b0c4c3c9d38::t_403b12831211ec 5,9-23,28,95,107,116,134-152,163
+  s_1c7b0c4c3c9d38::t_b565a96fc845f7 27,29-63,71-74,96-97,110-115,119-131,174-175,178-179,182-183,186-187
+  s_1c7b0c4c3c9d38::t_2fd5cdacaada45 104,153-157,166-168
+  s_1c7b0c4c3c9d38::t_dcce629bd9bad1 1-4,8,24-26,64-68,70,75-94,98-103,105-106,108-109,117-118,132-133,158,162,164-165,169-172,189-201
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "1dbe259a4e1a37ff6edbca3e10c9c7a7b22cb882",
+  "prompts": {},
+  "sessions": {
+    "s_1c7b0c4c3c9d38": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a23223-bc8b-7c83-9852-dc5127d81ac4",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Zeb Taylor <zceboys@gmail.com>"
+    }
+  }
+}
