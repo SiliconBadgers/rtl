@@ -350,6 +350,19 @@ module vector_unit
     end
   end
 `ifndef SYNTHESIS
+  SimdControlKnown_A :
+  assert property (@(posedge clk_i) disable iff (!rst_ni) simd_valid |-> !$isunknown(
+    {simd_done, simd_vector_result, simd_error}
+  ))
+  else $fatal(1, "Unknown SIMD completion or error for command %08h", simd_command);
+
+  SimdResultKnown_A :
+  assert property (@(posedge clk_i) disable iff (!rst_ni) (state_q == Capture) |-> !$isunknown(
+    memory_rdata
+  ))
+  else
+    $fatal(1, "Unknown SIMD result for command %08h at element %0d", row_instruction_q, element_q);
+
   for (genvar lane = 0; lane < NUM_LANES; lane++) begin : gen_lane_checks
     ReqHeld_A :
     assert property (
