@@ -146,7 +146,12 @@ def primary_case(family, sig, name, roles):
 
     # Leave irrelevant operand registers populated. The encoding still uses zero
     # for every unused operand, as required by the ISA.
-    av = [bits(x, a_kind) if a_kind.startswith(("F", "I", "U", "RAW")) else 0 for x in av]
+    # Keep all source bits for DATA so narrow copies and permutations must clear
+    # the high portion of the destination themselves.
+    if a_kind.startswith(("F", "I", "U")):
+        av = [bits(x, a_kind) for x in av]
+    elif not a_kind.startswith("RAW"):
+        av = [0] * LANES
     bv = [bits(x, b_kind) if b_kind.startswith(("F", "I", "U", "RAW")) else 0 for x in bv]
     cv = [bits(x, c_kind) if c_kind.startswith(("F", "I", "U", "RAW")) else 0 for x in cv]
     return (
@@ -378,6 +383,25 @@ def cases():
         mask=6,
     )
     yield directed("integer_sum_overflow", word(3, 3, d=12, b=0), [(1 << 63) - 1, 1, 0, 0], error=1)
+    yield directed(
+        "count_multiple_saturations",
+        word(1, 84),
+        [0x7FFF_FFFF_FFFF_FFFF, 0x8000_0000_0000_0000, 5, 6],
+        [1, 0xFFFF_FFFF_FFFF_FFFF, 3, 4],
+        result=[0x7FFF_FFFF_FFFF_FFFF, 0x8000_0000_0000_0000, 8, 10],
+        sat=2,
+    )
+    for name, cmd, av, bv in (
+        ("signed_add_overflow", word(1, 2), [0x7FFF_FFFF] * LANES, [1] * LANES),
+        ("signed_product_overflow", word(2, 7), [0x7FFF_FFFF_FFFF_FFFF] * LANES, [2] * LANES),
+        ("unsigned_product_overflow", word(2, 8), [0xFFFF_FFFF_FFFF_FFFF] * LANES, [2] * LANES),
+        ("f16_add_overflow", word(1, 0), [0x7BFF] * LANES, [0x7BFF] * LANES),
+        ("float_cast_overflow", word(4, 8), [bits(1e6, "F32")] * LANES, empty),
+        ("f16_division_negative_zero", word(5, 0), [0x3C00] * LANES, [0x8000] * LANES),
+        ("f32_exponential_overflow", word(5, 15, b=0), [bits(100, "F32")] * LANES, empty),
+        ("f16_rsqrt_negative_operand", word(5, 16, b=0), [0xBC00] * LANES, empty),
+    ):
+        yield directed(name, cmd, av, bv, error=1)
     yield directed(
         "scalar_select_uses_lowest_enabled_lane",
         word(1, 34, d=12, a=18, b=8, c=2, pm=1),
