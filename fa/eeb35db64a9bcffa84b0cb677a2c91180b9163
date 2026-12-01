@@ -1,0 +1,27 @@
+rtl/memory/README.md
+  s_1c7b0c4c3c9d38::t_9ea386cd628ed7 13,19-28,43-44,46-49
+tb/memory/README.md
+  s_1c7b0c4c3c9d38::t_9ea386cd628ed7 132-137
+  s_1c7b0c4c3c9d38::t_cd441ba92f1121 138-142
+docs/memory/sram_arbiter_io_scheme.md
+  s_1c7b0c4c3c9d38::t_198d111a859aa4 35,40,61,65,78,81,88,103,128,130,135,142,166,190,215-216,229,231,234-264,293,296-297,308,339,354-355,374,383-384,408,419,421,432
+  s_1c7b0c4c3c9d38::t_931082907c367a 72,82-86,375,386-388,392,406
+docs/memory/memory_unit_spec.md
+  s_1c7b0c4c3c9d38::t_9ea386cd628ed7 183-186
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "faeeb35db64a9bcffa84b0cb677a2c91180b9163",
+  "prompts": {},
+  "sessions": {
+    "s_1c7b0c4c3c9d38": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a23223-bc8b-7c83-9852-dc5127d81ac4",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Zeb Taylor <zceboys@gmail.com>"
+    }
+  }
+}
