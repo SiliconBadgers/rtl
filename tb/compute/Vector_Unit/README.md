@@ -6,6 +6,8 @@ Tests for the SIMD vector unit in `rtl/compute/Vector_Unit` (top `vec_simd`; sou
 
 | Testbench | What it checks |
 | --- | --- |
+| `vector_unit_tb.sv` | Vector command decode, real SRAM, 8-/16-/32-bit transpose addressing and lane slices, ADD.I32, raw SUB.I32 and FMA.F32, write milestones, Memory/Vector request contention, and reset with a read in flight. |
+| `vec_isa_tb.sv` | Executes a directed case for every catalogue signature, faults every reserved encoding, and checks representative masking, saturation, rounding, and all-or-nothing writeback cases. |
 | `vec_simd_tb.sv` | 139 directed checks at `NumLanes = 4`. Builds every value from zero registers through commands, then checks SETVL, scalar and vector ADD/SUB, IOTA, PERMUTE, EQ/LT with a masked ADD, PAND, PNOT (lanes at or above VL kept), vector and scalar SELECT, CAST I32↔F32, FMA.F32, DIV.F32 (multi-cycle), vector and scalar DIVMOD, RSQRT, EXP, REDUCE SUM/MAX, floating SUM signed zero at full and reduced VL (SUM.F32_F32, SUM.F16_F32), the ADD_SAT saturation count, an illegal command, the sticky fault, reset recovery, divide by zero writing nothing and SETVL above `NumLanes`. |
 
 A check is one comparison of a register, flag or counter with its expected value; a
@@ -44,11 +46,49 @@ Results are written to `build/vector_unit/<sim>/summary.md`, with the simulator 
 in `build/vector_unit/<sim>/logs/vec_simd_tb.log` and the compile output in
 `build/vector_unit/<sim>/build.log`.
 
+Run the [Vector command engine](../../../docs/compute/vector_unit_io_scheme.md)
+with its SRAM arbiter and banked SRAM from the repository root. This suite uses
+Python 3.11+ and the same pinned VCS compiler and runtime.
+
+```sh
+make test-vector-sram
+bash tb/compute/Vector_Unit/run_tests.sh --integration --missing-stall
+bash tb/compute/Vector_Unit/run_tests.sh --integration --missing-reset
+```
+
+The normal run compares 384 output words and 384 transpose bytes. The negative
+runs must return nonzero and report `MISSING_STALL` and `MISSING_RESET`
+respectively. Results are in `build/vector_sram/vcs/summary.md`, with separate
+`build/vector_sram/missing_stall/vcs/` and `build/vector_sram/missing_reset/vcs/`
+result directories for the negative runs. Each directory also contains the
+compiler log and the simulator log under `logs/`.
+
+## ISA catalogue regression
+
+With Python 3.11+ and the same pinned VCS version, run from the repository root:
+
+```sh
+bash tb/compute/Vector_Unit/run_isa_tests.sh
+```
+
+The runner derives the encodings and operand roles from the [signature
+catalogue](../../../docs/simd-isa-signatures.md). It saves the generated cases,
+compile and simulation logs, and summary under `build/vector_isa`. The
+`commands` count covers only tested instructions. The `checks` count includes
+result lane, predicate, scalar, status, saturation, and setup comparisons.
+
+Run the failure-path check in its own output directory. An intentional
+destination mismatch must produce `status=FAIL` and a nonzero exit.
+
+```sh
+SIMD_ISA_OUT=build/vector_isa_negative bash tb/compute/Vector_Unit/run_isa_tests.sh --inject-failure
+```
+
 ## Known limitations
 
 - Directed tests at one lane count only; no random testing and no coverage measured.
 - The arithmetic units (FP add/sub, FMA, CAST, DIV, RSQRT, EXP, integer division) were
   checked separately against exact and MPFR reference models during development; those
   models are not part of this regression.
-- There is no external register load/store port yet, so the testbench reads registers
-  through the hierarchy (`u_dut.u_register_file`).
+- The SIMD block test checks registers through `u_dut.u_register_file`. The
+  Vector command engine uses the register memory interface for its row buffers.
