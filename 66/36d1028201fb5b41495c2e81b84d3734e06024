@@ -1,0 +1,32 @@
+tb/compute/Vector_Unit/isa_differential.py
+  s_1c7b0c4c3c9d38::t_6fbee6229e6f7f 1-4,6-71,92-99,102-119,123-135,137,140-144,168-211,215-229,231-235,239-241,243-244,246-250,253,255-256,275-282,284-290,305
+  s_1c7b0c4c3c9d38::t_7c8965eb947d68 5,72-91,100-101,136,138-139,145-167
+  s_1c7b0c4c3c9d38::t_9d88559dbc90b4 230,236-238,242,251-252,254,257-274,283
+  s_1c7b0c4c3c9d38::t_ce3a7f34d82aae 120-122,212-214,245,291-304
+tb/compute/Vector_Unit/run_isa_tests.sh
+  s_1c7b0c4c3c9d38::t_ea4115f49fc094 19-20,27,66-67,73
+  s_1c7b0c4c3c9d38::t_94e1ce44fde1f1 10-11,23-25,42,65
+tb/compute/Vector_Unit/isa_vectors.py
+  s_1c7b0c4c3c9d38::t_ce3a7f34d82aae 3,9-10,450-481,483-486,488-491
+tb/compute/Vector_Unit/vec_isa_tb.sv
+  s_1c7b0c4c3c9d38::t_94e1ce44fde1f1 2-4,7,11,23,30,60,96,107-108,136-141,156-157,164-167,172,177
+  s_1c7b0c4c3c9d38::t_ca439e71aa68dd 25,118,145-151
+tb/compute/Vector_Unit/README.md
+  s_1c7b0c4c3c9d38::t_eaecaa8d12fcba 10,68-82,86-87,92-93
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "6636d1028201fb5b41495c2e81b84d3734e06024",
+  "prompts": {},
+  "sessions": {
+    "s_1c7b0c4c3c9d38": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a23223-bc8b-7c83-9852-dc5127d81ac4",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Zeb Taylor <zceboys@gmail.com>"
+    }
+  }
+}
