@@ -245,6 +245,8 @@ module bpu_sa_sram_wrapper
   localparam int unsigned C_SLOT_WIDTH = $clog2(C_SLOTS + 1);
   localparam int unsigned BSTEP_WIDTH = $clog2(BlockK);
   localparam int unsigned BLOCK_SHIFT = $clog2(BlockK);
+  // K widened to at least BLOCK_SHIFT bits, so its in-block remainder is in range.
+  localparam int unsigned K_EXT_WIDTH = (KW > BLOCK_SHIFT) ? KW : BLOCK_SHIFT;
   localparam int unsigned CREDIT_WIDTH = $clog2(BufRows + 1);
   localparam int unsigned OUT_CREDIT_WIDTH = $clog2(OutDepth + 1);
   // Bytes of one stream: at most K * Rows or K * Cols <= (2^KW - 1) * ROW_BYTES.
@@ -284,6 +286,7 @@ module bpu_sa_sram_wrapper
   logic [BSTEP_WIDTH-1:0] bstep_last_q;  // array steps per block - 1
   logic [A_SLOT_WIDTH-1:0] a_slot_last_q;  // A steps per SRAM row - 1
   logic [KW-1:0] cmd_steps;
+  logic [K_EXT_WIDTH-1:0] cmd_k_ext;
   logic [KW-1:0] cmd_blocks;
 
   // Read streams.
@@ -495,7 +498,8 @@ module bpu_sa_sram_wrapper
                            || (cmd_sb_addr_i[ROW_OFFSET_WIDTH-1:0] != '0)));
   // Array steps: K, or ceil(K / 2) pairs in INT4 mode. Scale blocks: ceil(K / BlockK).
   assign cmd_steps = cmd_int4_i ? (cmd_k_i >> 1) + KW'(cmd_k_i[0]) : cmd_k_i;
-  assign cmd_blocks = (cmd_k_i >> BLOCK_SHIFT) + KW'(cmd_k_i[BLOCK_SHIFT-1:0] != '0);
+  assign cmd_k_ext = K_EXT_WIDTH'(cmd_k_i);
+  assign cmd_blocks = KW'(cmd_k_ext >> BLOCK_SHIFT) + KW'(cmd_k_ext[BLOCK_SHIFT-1:0] != '0);
   assign cmd_eb = (cmd_out_format_i == OUT_FP16) ? 3'd2 : (cmd_out_format_i == OUT_INT8) ? 3'd1
                                                                                          : 3'd4;
   // Done: the whole tile is staged and its last write accepted, so done_o rises on
