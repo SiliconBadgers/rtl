@@ -122,9 +122,12 @@ one long dot product across several commands.
 - **Unscaled:** the sums stay in the PE accumulators, so C never leaves the array between
   commands. The result is the same as one command over the whole K, including the wrap at `AccW`
   bits.
-- **Block-scaled:** the sums stay in the PEs' fixed-point accumulators. Blocks continue in
-  increasing order across the commands, so the result is the same as one command over all the
-  blocks.
+- **Block-scaled:** the sums stay in the PEs' fixed-point accumulators. Each command starts its
+  scale blocks at its own first K value and rounds its last block into the kept sum. When every
+  command but the last has K a multiple of `BlockK` and its scale tables hold its own blocks'
+  entries, the blocks continue in order across the commands and the result is the same as one
+  command over all the blocks. A cut inside a block puts K values under other scales and rounds
+  at other points, so the result can differ.
 - **Mixing kinds:** a chain is all unscaled or all block-scaled. INT8 and INT4 commands may mix.
 - **Completion:** a command that keeps its sums has `done_o` once its last contribution has
   settled: `Rows + Cols` cycles after its last array step, plus 4 when block-scaled. The next

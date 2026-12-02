@@ -1,8 +1,8 @@
 # `bpu_matrix_unit` specification
 
-**Version 1.0, 2026-11-22.** It describes
+**Version 1.1, 2026-12-02.** It describes
 `rtl/compute/Matrix_Unit/bpu_matrix_unit.sv` and the modules it instantiates (the source list
-is `rtl/compute/Matrix_Unit/bpu_sa_array.f`) as of rtl commit `769219b`, the last change to the
+is `rtl/compute/Matrix_Unit/bpu_sa_array.f`) as of rtl commit `a1b669f`, the last change to the
 unit's behaviour. It follows the [spec style guide](../spec-style-guide.md).
 
 Normative parts of the [I/O scheme](matrix_unit_io_scheme.md), section 2: "Chaining commands
@@ -127,10 +127,18 @@ For the j-th legal Matrix command since reset, counting from 0:
    targets. The Memory target is the Memory progress value that covers those loads. Write the
    same targets into record words 1 and 2. Then commit.
 3. Wait on Matrix progress `3j + 1` (modulo 2^`CounterWidth`) before overwriting A, B, sA or
-   sB, and on `3j + 3` before reading C.
+   sB, and on `3j + 3` before reading C. A target that wraps to 0 is the queues' no-wait
+   sentinel ([command format, "Counter wraparound"](../command-format.md#counter-wraparound)):
+   order that consumer through another dependency or a later nonzero milestone instead.
 4. To split K across commands, use `clear_acc` / `write_output` 1/0 for the first part, 0/0
    for middle parts and 0/1 for the last part, with the same M, N and kind (unscaled or
-   block-scaled) throughout.
+   block-scaled) throughout. An unscaled chain may cut K anywhere. A block-scaled command
+   starts its scale blocks at its own first K value and rounds its last block into the kept
+   sum, so a block-scaled chain gives the C of one command over the whole K only when every
+   cut falls on a `BlockK` boundary of the whole K: every part but the last has K a multiple
+   of `BlockK` (the last may end inside a block), and each part's sA and sB hold the entries
+   of its own blocks. With `BlockK` 16 and K 33, 16 + 17 gives the same C; 15 + 18 puts K values
+   under other scales and rounds at other points, so C can differ (R32).
 5. The job is finished, and the unit idle, when every final target is reached, every queue is
    empty and every engine's idle input, including `idle_o`, is 1.
 6. If the controller reports an engine fault, the job is lost: apply the coordinated reset
@@ -301,7 +309,10 @@ Results
   encodings", "Memory layout"), as computed by the golden model's `matrix_v1` contract mode.
 - **R31.** Elements of C outside the logical M × N shall be written as zero.
 - **R32.** A chain of commands split along K shall produce the same C as one command over the
-  whole K.
+  whole K when the chain is unscaled, or when it is block-scaled, every command but the last
+  has K a multiple of `BlockK`, and each command's scale tables hold its own blocks' entries
+  (7.1, step 4). Any other block-scaled split starts a scale block at a cut inside a block
+  of the whole K, so C can differ.
 
 Parameters
 - **R33.** A parameter outside its range in section 3 shall stop simulation at time 0 with
@@ -380,3 +391,4 @@ Parameters
 | --- | --- | --- | --- |
 | 0.9 | 2026-11-21 | `769219b` | First version in the block-spec template, from the integration contract. |
 | 1.0 | 2026-11-22 | `769219b` | Reviewed and approved by Adam Shebani. Open questions Q1 to Q5 stay open; L3 accepted for this version. |
+| 1.1 | 2026-12-02 | `a1b669f` | From Zeb Taylor's reviews of rtl #37 and #40: R32 and 7.1 step 4 hold only for block-scaled chains cut on `BlockK` boundaries; 7.1 step 3 links the counter wraparound rule. The INT4 odd-K fix (the unused high weight is zeroed, so bytes beyond a read never reach C) changes no known-value result. |
