@@ -753,9 +753,12 @@ module bpu_sa_sram_wrapper
 
   for (genvar j = 0; j < Cols; j++) begin : g_b_lane
     if (Int4) begin : g_int4
-      // INT4 pair: nibble j of row k (first Cols/2 bytes) low, of row k+1 high.
-      assign sa_in_b[8*j+:8] = !col_on_q[j] ? 8'h00
-          : int4_q ? {b_win[4*Cols+4*j+:4], b_win[4*j+:4]} : b_win[8*j+:8];
+      // INT4 pair: nibble j of row k (first Cols/2 bytes) low, of row k+1 high (zero
+      // past an odd K: those bytes lie beyond the read, and the PE's sign terms for
+      // the high weight would carry an unknown value into C even with A zeroed).
+      assign sa_in_b[8*j+:8] = !col_on_q[j] ? 8'h00 : int4_q
+          ? {(feed_final && odd_q) ? 4'h0 : b_win[4*Cols+4*j+:4], b_win[4*j+:4]}
+          : b_win[8*j+:8];
     end else begin : g_int8
       assign sa_in_b[8*j+:8] = col_on_q[j] ? b_win[8*j+:8] : 8'h00;
     end

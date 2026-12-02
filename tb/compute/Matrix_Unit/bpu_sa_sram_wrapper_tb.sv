@@ -106,9 +106,12 @@
 // functions, which bpu_sa_output_convert_tb checks against the golden model, so here
 // they check plumbing and packing. The model checks the
 // port protocol (stable stalled requests, alignment, sizes, reads only inside the
-// command's operands and scale tables, writes only inside C). The run ends with
-// $fatal(1, ...) on any error, on a count mismatch or on timeout, and prints one
-// RESULT line for the runner.
+// command's operands and scale tables, writes only inside C). Under a four-state
+// simulator the model returns X above each read's size_bytes, so C must not
+// depend on bytes the wrapper did not ask for: the run must see an X-tailed read
+// and (Int4) an INT4 command with an odd K, block-scaled too with Scale, whose last
+// pair has no second term. The run ends with $fatal(1, ...) on any error, on a
+// count mismatch or on timeout, and prints one RESULT line for the runner.
 //
 // Scheduling: stimulus is driven and outputs are checked on the falling clock edge;
 // the design and the model act on the rising edge.
@@ -275,6 +278,8 @@ module bpu_sa_sram_wrapper_tb;
   int legal_done;
   int scaled_done;
   int int4_done;
+  int int4_odd_done;  // INT4 legal commands with an odd K (the last pair has one term)
+  int int4_odd_scaled;  // ... block-scaled ones
   int illegal_done;
   int written_done;  // legal commands that wrote C
   int kept_done;  // legal commands that kept their sums
@@ -989,6 +994,12 @@ module bpu_sa_sram_wrapper_tb;
     if (int4) begin
       int4_done++;
     end
+    if (int4 && k % 2 != 0) begin
+      int4_odd_done++;
+      if (scaled) begin
+        int4_odd_scaled++;
+      end
+    end
   endtask
 
   // The logical shape of the commands that follow.
@@ -1309,6 +1320,8 @@ module bpu_sa_sram_wrapper_tb;
     legal_done       = 0;
     scaled_done      = 0;
     int4_done        = 0;
+    int4_odd_done    = 0;
+    int4_odd_scaled  = 0;
     illegal_done     = 0;
     written_done     = 0;
     kept_done        = 0;
@@ -1605,6 +1618,8 @@ module bpu_sa_sram_wrapper_tb;
         || (Scale && (c_nans < Cols || c_infs - c_neg_infs < Rows * Cols
                       || c_neg_infs < Rows * Cols))
         || (Scale && scaled_done < 3) || (Int4 && int4_done < DIRECTED_K)
+        || (Int4 && int4_odd_done == 0) || (Int4 && Scale && int4_odd_scaled == 0)
+        || (u_sram.x_tails && u_sram.x_tail_reads == 0)
         || delayed_write_checks == 0 || dependent_commands != 2
         || dependent_checks != 2 * Rows * Cols
         || pending_write_resets != 1 || cancelled_writes == 0
@@ -1627,6 +1642,8 @@ module bpu_sa_sram_wrapper_tb;
     $write(" written=%0d kept=%0d continued=%0d continued_scaled=%0d", written_done, kept_done,
            continued_done, continued_scaled);
     $write(" masked=%0d partial_blocks=%0d", masked_done, partial_done);
+    $write(" int4_odd=%0d int4_odd_scaled=%0d x_tail_reads=%0d", int4_odd_done, int4_odd_scaled,
+           u_sram.x_tail_reads);
     $write(" int32_out=%0d fp32_out=%0d fp16_out=%0d int8_out=%0d progress=%0d", fmt_written[1],
            fmt_written[2], fmt_written[3], fmt_written[4], progress);
     $write(" c_nans=%0d c_infs=%0d c_neg_infs=%0d", c_nans, c_infs, c_neg_infs);

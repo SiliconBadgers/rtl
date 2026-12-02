@@ -8,9 +8,12 @@
 //   Request  req_ready_o is 1 on ReadyPct percent of cycles, chosen at random each
 //            cycle and independent of req_valid_i (the other requesters winning).
 //   Read     rsp_valid_o pulses in the Latency-th cycle after the edge that
-//            accepted the read (Latency = 1: the very next cycle). Byte n of rsp_rdata_o is mem[addr + n] for n < size_bytes and
-//            random garbage above, so a client that uses bytes it did not ask for
-//            fails.
+//            accepted the read (Latency = 1: the very next cycle). Byte n of
+//            rsp_rdata_o is mem[addr + n] for n < size_bytes. The bytes above are X
+//            under a four-state simulator and random garbage under Verilator (two
+//            states), so a client whose results depend on bytes it did not ask for
+//            fails. x_tail_reads counts the reads that returned X bytes, for the
+//            testbench's must-happen check (x_tails is 1 when X is possible).
 //   Write    address, size and data are captured on the accepting edge n and
 //            committed to memory on edge n + 1 exactly, the arbiter's fixed
 //            completion (docs/memory/sram_arbiter_spec.md, "Completion and
@@ -99,6 +102,10 @@ module sram_arbiter_matrix_model #(
   logic            [AddrW-1:0] prev_addr;
   logic            [DataW-1:0] prev_wdata;
 
+  // Read bytes above size_bytes are X (four-state simulators), and the reads that had any.
+  bit                          x_tails;
+  int                          x_tail_reads;
+
   function automatic int unsigned rand32();
     rng_state = rng_state ^ (rng_state << 13);
     rng_state = rng_state ^ (rng_state >> 17);
@@ -129,6 +136,14 @@ module sram_arbiter_matrix_model #(
     if (rng_state == 0) begin
       rng_state = 1;
     end
+    // X needs a four-state simulator. Under the two-state Verilator an X assignment
+    // reads back as a known value, so there the tail keeps its random garbage.
+`ifdef VERILATOR
+    x_tails = 1'b0;
+`else
+    x_tails = 1'b1;
+`endif
+    x_tail_reads       = 0;
     reads_o            = 0;
     writes_o           = 0;
     read_bytes_o       = 0;
@@ -240,8 +255,15 @@ module sram_arbiter_matrix_model #(
           if (!in_window) begin
             fail($sformatf("read [%0d, %0d) outside every read window", addr, addr + size));
           end
+          // The garbage is drawn either way, so X does not change the ready pattern.
           for (int w = 0; w < DataW / 32; w++) begin
             data[32*w+:32] = rand32();
+          end
+          if (x_tails && size < ROW_BYTES) begin
+            for (int n = int'(size); n < ROW_BYTES; n++) begin
+              data[8*n+:8] = 'x;
+            end
+            x_tail_reads++;
           end
           for (int n = 0; n < size; n++) begin
             data[8*n+:8] = mem[addr+n];
