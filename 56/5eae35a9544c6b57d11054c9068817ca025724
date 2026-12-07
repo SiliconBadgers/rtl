@@ -1,0 +1,22 @@
+reports/2026-12-07-vector-kernel/README.md
+  s_d90d1a9548ca37::t_faecfece81e4da 25-28,57-58
+  s_d90d1a9548ca37::t_8e3bfe1943bf0b 1-24,29-31
+  s_d90d1a9548ca37::t_8c2d8ba04d9352 32-56,59-60
+  s_d90d1a9548ca37::t_1257fbea5e5ca3 61-65
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "565eae35a9544c6b57d11054c9068817ca025724",
+  "prompts": {},
+  "sessions": {
+    "s_d90d1a9548ca37": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a25162-5d18-76c2-abd2-823411397898",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Zeb Taylor <zceboys@gmail.com>"
+    }
+  }
+}
