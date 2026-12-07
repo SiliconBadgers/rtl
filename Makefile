@@ -57,3 +57,8 @@ test-hbm-path:
 
 test-hbm-path-cae:
 	$(RUN_PYTHON) scripts/hbm_path_remote.py $(HBM_PATH_ARGS)
+
+.PHONY: test-command-queues
+COMMAND_QUEUES_ARGS ?=
+test-command-queues:
+	$(RUN_PYTHON) scripts/command_queues.py $(COMMAND_QUEUES_ARGS)
