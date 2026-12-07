@@ -13,11 +13,13 @@ module sram_arb_addr_decode
   output logic                         write_path_en_o
 );
 
+  logic all_bank_groups;
   logic unused_addr;
   assign bank_id_o = unified_req_i.addr[BANK_WORD_BITS+:BANK_ID_BITS];
   assign bank_offset_o = unified_req_i.addr[ROW_OFFSET_BITS+:BANK_ROW_BITS];
 
-  assign lane_mask_o = (grant_mm_i | grant_matrix_i) ? {NUM_LANES{1'b1}} : grant_vec_i;
+  assign all_bank_groups = grant_mm_i || grant_matrix_i || unified_req_i.transpose;
+  assign lane_mask_o = all_bank_groups ? '1 : grant_vec_i;
 
   assign read_path_en_o = ~unified_req_i.is_write;
   assign write_path_en_o = unified_req_i.is_write;
@@ -25,5 +27,5 @@ module sram_arb_addr_decode
   assign unused_addr = ^{unified_req_i.addr[ADDR_WIDTH-1:SRAM_ADDR_BITS],
                          unified_req_i.addr[BANK_WORD_BITS-1:0],
                          unified_req_i.wdata, unified_req_i.size_bytes,
-                         unified_req_i.transpose, unified_req_i.tag};
+                         unified_req_i.element_width, unified_req_i.tag};
 endmodule

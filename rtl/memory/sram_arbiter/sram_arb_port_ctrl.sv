@@ -25,7 +25,8 @@ module sram_arb_port_ctrl
   output logic     [ DATA_WIDTH-1:0] sram_wdata_o,
   output logic     [WR_BE_WIDTH-1:0] sram_wr_be_o,
   output req_tag_e                   sram_tag_o,
-  output logic                       sram_transpose_o
+  output logic                       sram_transpose_o,
+  output logic     [            1:0] sram_element_width_o
 );
 
   logic [WR_BE_WIDTH-1:0] wr_be;
@@ -59,15 +60,16 @@ module sram_arb_port_ctrl
     end
   end
 
-  assign wr_be            = (grant_vec_i != '0) ? vec_be : size_be;
+  assign wr_be                = (grant_vec_i != '0) ? vec_be : size_be;
 
-  assign sram_wr_be_o     = sram_wr_req_o ? wr_be : '0;
-  assign sram_addr_o      = unified_req_i.addr;
-  assign sram_wdata_o     = unified_req_i.wdata;
-  assign sram_tag_o       = unified_req_i.tag;
-  assign sram_transpose_o = unified_req_i.transpose;
+  assign sram_wr_be_o         = sram_wr_req_o ? wr_be : '0;
+  assign sram_addr_o          = unified_req_i.addr;
+  assign sram_wdata_o         = unified_req_i.wdata;
+  assign sram_tag_o           = unified_req_i.tag;
+  assign sram_transpose_o     = unified_req_i.transpose;
+  assign sram_element_width_o = unified_req_i.element_width;
 
   // Direction comes from read_path_en_i/write_path_en_i
-  assign unused_is_write  = unified_req_i.is_write;
+  assign unused_is_write      = unified_req_i.is_write;
 
 endmodule

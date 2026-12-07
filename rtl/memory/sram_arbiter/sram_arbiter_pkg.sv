@@ -19,6 +19,7 @@ package sram_arbiter_pkg;
   localparam int unsigned BANK_ID_BITS = $clog2(NUM_BANKS);  // 5
   localparam int unsigned BANK_WORD_BYTES = ROW_BYTES / NUM_BANKS;  // 16
   localparam int unsigned BANK_WORD_BITS = $clog2(BANK_WORD_BYTES);  // 4
+  localparam int unsigned TILE_OFFSET_BITS = ROW_OFFSET_BITS + BANK_ID_BITS;
   localparam int unsigned SRAM_BYTES = 8 * 1024 * 1024;  // 8 MiB
   localparam int unsigned SRAM_ADDR_BITS = $clog2(SRAM_BYTES);  // 23
   localparam int unsigned BANK_ROW_BITS = SRAM_ADDR_BITS - ROW_OFFSET_BITS;  // 14
@@ -33,15 +34,16 @@ package sram_arbiter_pkg;
     TagVec3   = 4'd5
   } req_tag_e;
 
-  // One 512 B row access. A Memory Manager burst is a sequence of these,
+  // One row access or Vector transpose-panel read. A Memory Manager burst is a sequence of these,
   // one per handshake; the arbiter keeps no burst state.
   typedef struct packed {
-    logic [ADDR_WIDTH-1:0] addr;        // byte address, row aligned after Block 2
-    logic [DATA_WIDTH-1:0] wdata;       // Vector data placed in its lane slice
-    logic                  is_write;
+    logic [ADDR_WIDTH-1:0] addr;  // byte address after alignment or transpose panel selection
+    logic [DATA_WIDTH-1:0] wdata;  // Vector data placed in its lane slice
+    logic is_write;
     logic [SIZE_WIDTH-1:0] size_bytes;  // 512 for MM, 128 for Vector, 1-512 for Matrix
-    logic                  transpose;
-    req_tag_e              tag;
+    logic transpose;
+    logic [1:0] element_width;
+    req_tag_e tag;
   } mem_req_t;
 
   // Tag of Vector lane

@@ -48,6 +48,7 @@ module sram_arbiter_tb
   logic [NUM_LANES-1:0] vec_req_ready;
   logic [NUM_LANES-1:0] vec_req_is_write;
   logic vec_req_transpose;
+  logic [1:0] vec_req_element_width;
   logic [NUM_LANES-1:0][ADDR_WIDTH-1:0] vec_req_addr;
   logic [NUM_LANES-1:0][LANE_DATA_WIDTH-1:0] vec_req_wdata;
   logic [NUM_LANES-1:0] vec_rsp_valid;
@@ -67,6 +68,7 @@ module sram_arbiter_tb
   logic [WR_BE_WIDTH-1:0] sram_wr_be;
   req_tag_e sram_tag;
   logic sram_transpose;
+  logic [1:0] sram_element_width;
   logic sram_rsp_valid;
   req_tag_e sram_rsp_tag;
   logic sram_rsp_is_write;
@@ -144,6 +146,7 @@ module sram_arbiter_tb
     .vec_req_ready_o        (vec_req_ready),
     .vec_req_is_write_i     (vec_req_is_write),
     .vec_req_transpose_i    (vec_req_transpose),
+    .vec_req_element_width_i(vec_req_element_width),
     .vec_req_addr_i         (vec_req_addr),
     .vec_req_wdata_i        (vec_req_wdata),
     .vec_rsp_valid_o        (vec_rsp_valid),
@@ -163,6 +166,7 @@ module sram_arbiter_tb
     .sram_wr_be_o           (sram_wr_be),
     .sram_tag_o             (sram_tag),
     .sram_transpose_o       (sram_transpose),
+    .sram_element_width_o   (sram_element_width),
     .sram_rsp_valid_i       (sram_rsp_valid),
     .sram_rsp_tag_i         (sram_rsp_tag),
     .sram_rsp_is_write_i    (sram_rsp_is_write),
@@ -227,6 +231,9 @@ module sram_arbiter_tb
   // Address the DUT must send to the SRAM for the current request of `src`.
   function automatic logic [ADDR_WIDTH-1:0] exp_sram_addr(int unsigned src);
     logic [ADDR_WIDTH-1:0] addr;
+    if (src_is_vec(src) && transpose_mode) begin
+      return req_addr[src];
+    end
     addr = {req_addr[src][ADDR_WIDTH-1:ROW_OFFSET_BITS], ROW_OFFSET_BITS'(0)};
     if (src_is_vec(src)) begin
       addr[ROW_OFFSET_BITS-1:0] = ROW_OFFSET_BITS'(lane_of(src) * LANE_BYTES);
@@ -262,7 +269,7 @@ module sram_arbiter_tb
   function automatic logic [NUM_LANES-1:0] groups_of(int unsigned src);
     logic [NUM_LANES-1:0] groups;
     groups = '1;
-    if (src_is_vec(src)) begin
+    if (src_is_vec(src) && !transpose_mode) begin
       groups = NUM_LANES'(1) << lane_of(src);
     end
     return groups;
@@ -321,6 +328,8 @@ module sram_arbiter_tb
     end
     if (transpose_mode) begin
       req_is_write[src] = 1'b0;
+      req_addr[src][TILE_OFFSET_BITS-1:0] =
+        TILE_OFFSET_BITS'($urandom_range(NUM_BANKS - 1) * BANK_WORD_BYTES);
     end
     if (invalid_mode) begin
       // Illegal requests: random byte offset within the row, and Matrix sizes of 0 or > 512.
@@ -458,6 +467,9 @@ module sram_arbiter_tb
     end
     if (sram_transpose != (src_is_vec(winner) ? vec_req_transpose : 1'b0)) begin
       err("transpose mismatch");
+    end
+    if (sram_element_width != (sram_transpose ? vec_req_element_width : 2'd0)) begin
+      err("transpose element width mismatch");
     end
     if (sram_transpose) begin
       n_transpose++;
@@ -836,9 +848,18 @@ module sram_arbiter_tb
 
   // Transpose pass-through: Vector reads with vec_req_transpose_i = 1.
   task automatic test_transpose();
-    $display("Test: transpose pass-through (data not checked, not modelled)");
+    $display("Test: transpose request forwarding");
     transpose_mode = 1'b1;
-    test_random(300, 60, 100);
+    for (int unsigned width = 1; width <= 3; width++) begin
+      int unsigned previous_count;
+      previous_count = n_transpose;
+      vec_req_element_width = 2'(width);
+      test_random(100, 60, 100);
+      if (n_transpose == previous_count) begin
+        err($sformatf("no transpose request accepted for width encoding %0d", width));
+      end
+    end
+    vec_req_element_width = '0;
     transpose_mode = 1'b0;
     vec_req_transpose = 1'b0;
   endtask
@@ -875,22 +896,23 @@ module sram_arbiter_tb
     void'($value$plusargs("force_timeout=%d", force_timeout));
     void'($value$plusargs("skip_reset_work=%d", skip_reset_work));
     void'($value$plusargs("skip_bank_stalls=%d", skip_bank_stalls));
-    cycle             = 0;
-    n_conflict_stalls = 0;
-    n_backpressure    = 0;
-    n_reset_reads     = 0;
-    n_reset_writes    = 0;
-    n_transpose       = 0;
-    n_unchecked       = 0;
-    transpose_mode    = 1'b0;
-    invalid_mode      = 1'b0;
-    valid_pct         = 0;
-    ready_pct         = 0;
-    inject_rsp        = 1'b0;
-    inject_tag        = '0;
-    vec_req_transpose = 1'b0;
-    sram_req_ready    = 1'b0;
-    rst_n             = 1'b1;
+    cycle                 = 0;
+    n_conflict_stalls     = 0;
+    n_backpressure        = 0;
+    n_reset_reads         = 0;
+    n_reset_writes        = 0;
+    n_transpose           = 0;
+    n_unchecked           = 0;
+    transpose_mode        = 1'b0;
+    vec_req_element_width = '0;
+    invalid_mode          = 1'b0;
+    valid_pct             = 0;
+    ready_pct             = 0;
+    inject_rsp            = 1'b0;
+    inject_tag            = '0;
+    vec_req_transpose     = 1'b0;
+    sram_req_ready        = 1'b0;
+    rst_n                 = 1'b1;
     for (int unsigned src = 0; src < NUM_SOURCES; src++) begin
       req_is_write[src] = 1'b0;
       req_addr[src]     = '0;

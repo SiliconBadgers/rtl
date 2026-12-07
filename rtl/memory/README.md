@@ -43,8 +43,9 @@ SRAM accepts one access every cycle and Block 4 never stalls. Set it to match th
 - Misaligned addresses are forced to the aligned row (Matrix, MM) or lane slice (Vector);
   'MmReqAligned_A', 'MatrixReqAligned_A' and 'VecReqAligned_A' report them in simulation.
 - Responses with a tag above 'TagVec3' are dropped; 'RspTagLegal_A' reports them.
-- 'sram_transpose_o' passes 'vec_req_transpose_i' through for Vector requests and is 0 otherwise.
-  The transpose itself is done by the SRAM side.
+- For Vector transpose reads, the arbiter preserves the panel address and forwards
+  both the transpose flag and element width to banked SRAM. It checks all four
+  bank groups for conflicts and returns the 128 B slice selected by the response tag.
 - Fixed priority can starve Vector lanes under sustained MM or Matrix traffic.
 - Assertions are inside 'ifndef SYNTHESIS'.
 - 'sram_arbiter' supports 'NUM_LANES = 4' only; elaboration stops with an error otherwise.
