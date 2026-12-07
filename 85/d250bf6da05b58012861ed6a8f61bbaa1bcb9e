@@ -1,0 +1,37 @@
+Makefile
+  s_d90d1a9548ca37::t_2fb2f824565f7e 28-29,34-41
+docs/compute/START-HERE.md
+  s_d90d1a9548ca37::t_2762132953d2f8 36-38
+docs/compute/vector_unit_io_scheme.md
+  s_d90d1a9548ca37::t_f30471cafa6ea2 1-53
+rtl/compute/Vector_Unit/register_file.sv
+  s_d90d1a9548ca37::t_69cef743b392c0 32-37,113,127-131
+rtl/compute/Vector_Unit/vec_simd.sv
+  s_d90d1a9548ca37::t_88e65b75d99eb3 20-24,131-140,144-148,150-155,157-162,164,282
+rtl/compute/Vector_Unit/vector_unit.sv
+  s_d90d1a9548ca37::t_98f97ce92287ec 1-370
+tb/compute/Vector_Unit/README.md
+  s_d90d1a9548ca37::t_ad1438286faaca 19,26-27,30,33-35
+tb/compute/Vector_Unit/run_tests.sh
+  s_d90d1a9548ca37::t_f4cfdd8ca90fc5 2,7-9,12-14,17-35,40-54,57-62,64,66-73,76,78-82,85,88,92-99,101-105,108-114,117-127,129-130,134,137-139,141-143,146-147
+tb/compute/Vector_Unit/vec_simd_tb.sv
+  s_d90d1a9548ca37::t_14ca9fe12b7f46 3-5,68-71,73
+tb/compute/Vector_Unit/vector_unit_tb.sv
+  s_d90d1a9548ca37::t_182f308680fe06 1-373
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "85d250bf6da05b58012861ed6a8f61bbaa1bcb9e",
+  "prompts": {},
+  "sessions": {
+    "s_d90d1a9548ca37": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a25162-5d18-76c2-abd2-823411397898",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Zeb Taylor <zceboys@gmail.com>"
+    }
+  }
+}
