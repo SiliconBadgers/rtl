@@ -69,3 +69,31 @@ of seeds 1, 7, and 19 completed 96 8-bit, 97 16-bit, and 97 32-bit transpose
 reads against the banked SRAM endpoint and compared 413,184 bytes across
 its data checks. The Vector-to-arbiter SRAM integration suite runs on the
 separate Vector branch.
+
+## HBM path
+
+All seven planned checks passed in 477.3 seconds, with zero failures or skips.
+Six simulations started. The timeout control exited before simulation started.
+The path uses ordinary SRAM requests through the real arbiter and banked SRAM.
+
+Prepare the pinned Vivado 2024.2 sources as described in the
+[HBM regression guide](../../tb/memory/hbm_path/README.md), then run from the
+repository root on CAE:
+
+```sh
+make test-hbm-path HBM_PATH_ARGS="--suite path"
+```
+
+The runner writes `build/hbm_path/summary.json` and logs. It verified the
+[recorded AWS revisions](../../tb/memory/f2_hbm/dependencies.json) and staged
+asset manifest `ee013b1c46cd7be175d471fd577e7ed6c50f3eb76624af09092e8dae561a0659`.
+
+| Client width | Ingress ports | Seed | Transfers | Milestones | Bytes checked | SRAM stall cycles |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 256 | 1 | 1 | 8 | 16 | 20,512 | 24 |
+| 512 | 4 | 1 | 8 | 16 | 20,544 | 24 |
+| 1024 | 32 | 1 | 8 | 16 | 20,608 | 24 |
+
+The 256-bit failure injections returned exit 3 for `DATA_MISMATCH`,
+`RESET_REQUIRED`, and `BACKPRESSURE_REQUIRED`. The wall timeout returned
+exit 124 with `Timed out after 0.001 seconds`.
