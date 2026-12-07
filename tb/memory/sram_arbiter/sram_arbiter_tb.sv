@@ -28,7 +28,6 @@ module sram_arbiter_tb
   localparam int unsigned ROW_IDX_BITS = $clog2(NUM_ROWS);
   localparam int unsigned EXP_DEPTH = 256;  // expected-read ring buffer depth
   localparam int unsigned EXP_IDX_BITS = $clog2(EXP_DEPTH);
-  localparam int unsigned MAX_ERRORS = 20;
   localparam int unsigned TIMEOUT_CYCLES = RandomCycles + 10000;
 
   // ---------------------------------------------------------------------------------------------
@@ -100,7 +99,10 @@ module sram_arbiter_tb
   int unsigned n_wr_cpl[NUM_SOURCES];
   longint last_issue[NUM_LANES];  // cycle each bank group was last used
   longint cycle;
-  int unsigned errors;
+  int unsigned seed;
+  int unsigned n_backpressure;
+  int unsigned n_reset_reads;
+  int unsigned n_reset_writes;
   int unsigned n_conflict_stalls;
   int unsigned n_transpose;
   int unsigned n_unchecked;
@@ -117,6 +119,10 @@ module sram_arbiter_tb
   int unsigned ready_pct;  // chance sram_req_ready is 1
   bit transpose_mode;  // Vector reads only, with transpose set
   bit invalid_mode;  // generate illegal addresses and sizes
+  bit inject_bad_read;
+  bit force_timeout;
+  bit skip_reset_work;
+  bit skip_bank_stalls;
 
   // ---------------------------------------------------------------------------------------------
   // DUT and SRAM model
@@ -275,12 +281,7 @@ module sram_arbiter_tb
   endfunction
 
   task automatic err(string msg);
-    errors++;
-    $display("[%0t] ERROR cycle %0d: %s", $time, cycle, msg);
-    if (errors > MAX_ERRORS) begin
-      $display("FAIL: too many errors");
-      $finish;
-    end
+    $fatal(1, "[%0t] cycle %0d: %s", $time, cycle, msg);
   endtask
 
   // Pick a row address: mostly random, sometimes the first or last row of the 8 MiB SRAM.
@@ -377,7 +378,7 @@ module sram_arbiter_tb
       pend_wr[src]   = 0;
     end
     for (int unsigned group = 0; group < NUM_LANES; group++) begin
-      last_issue[group] = -1000;
+      last_issue[group] = cycle - longint'(BankBusyCycles) - 1;
     end
   endtask
 
@@ -421,10 +422,22 @@ module sram_arbiter_tb
     end
 
     if (winner < 0) begin
-      if (sram_req_ready && exp_winner >= 0) begin
-        n_conflict_stalls++;
-        if (BankBusyCycles == 0) begin
-          err("request stalled with no conflict possible");
+      if (exp_winner >= 0) begin
+        if (!sram_req_ready) begin
+          n_backpressure++;
+        end else begin
+          bit conflict;
+          groups   = groups_of(exp_winner);
+          conflict = 1'b0;
+          for (int unsigned group = 0; group < NUM_LANES; group++) begin
+            if (groups[group] && cycle - last_issue[group] <= longint'(BankBusyCycles)) begin
+              conflict = 1'b1;
+            end
+          end
+          if (!conflict) begin
+            err("request stalled with no bank conflict");
+          end
+          n_conflict_stalls++;
         end
       end
       return;
@@ -494,8 +507,11 @@ module sram_arbiter_tb
       if (exp_count[winner] == EXP_DEPTH) begin
         err("expected-read buffer overflow");
       end
-      slot                       = exp_head[winner] + EXP_IDX_BITS'(exp_count[winner]);
-      exp_rd_buf[winner][slot]   = ref_mem[sram_addr[ROW_OFFSET_BITS+:ROW_IDX_BITS]];
+      slot                     = exp_head[winner] + EXP_IDX_BITS'(exp_count[winner]);
+      exp_rd_buf[winner][slot] = ref_mem[sram_addr[ROW_OFFSET_BITS+:ROW_IDX_BITS]];
+      if (inject_bad_read && winner == SRC_MM) begin
+        exp_rd_buf[winner][slot][0] = ~exp_rd_buf[winner][slot][0];
+      end
       exp_rd_check[winner][slot] = !sram_transpose;  // transpose is not modelled
       exp_count[winner]++;
       pend_rd[winner]++;
@@ -709,16 +725,112 @@ module sram_arbiter_tb
     check_drained("random");
   endtask
 
-  // Reset in the middle of traffic: no stale responses or completions afterwards.
-  task automatic test_reset_mid_traffic();
-    $display("Test: reset during traffic");
-    valid_pct = 60;
-    ready_pct = 100;
-    run_cycles(50);
+  // Drive one known transaction while the rest of the sources are idle.
+  task automatic drive_directed_request(int unsigned src, bit is_write);
+    req_valid[src]    = 1'b1;
+    req_is_write[src] = is_write;
+    req_addr[src]     = '0;
+    if (src_is_vec(src)) begin
+      req_addr[src] = ADDR_WIDTH'(lane_of(src)) << LANE_OFFSET_BITS;
+    end
+    req_wdata[src] = '1;
+    req_size[src]  = SIZE_WIDTH'(src_is_vec(src) ? LANE_BYTES : ROW_BYTES);
+    drive_ports();
+  endtask
+
+  task automatic test_backpressure();
+    $display("Test: SRAM backpressure and bank conflicts");
+    sram_req_ready = 1'b0;
+    drive_directed_request(SRC_MM, 1'b1);
+    @(negedge clk);
+    sample_and_check();
+    if (n_backpressure == 0) begin
+      err("backpressure prerequisite missing");
+    end
+    @(posedge clk);
+    #1;
+    cycle++;
+    sram_req_ready = 1'b1;
+    @(negedge clk);
+    sample_and_check();
+    if (!accepted[SRC_MM]) begin
+      err("request not accepted after SRAM backpressure released");
+    end
+    @(posedge clk);
+    #1;
+    cycle++;
+    req_valid[SRC_MM] = 1'b0;
+    if (BankBusyCycles > 0) begin
+      if (!skip_bank_stalls) begin
+        drive_directed_request(SRC_MM, 1'b0);
+      end else begin
+        drive_ports();
+      end
+      @(negedge clk);
+      sample_and_check();
+      if (n_conflict_stalls == 0) begin
+        err("bank-conflict prerequisite missing");
+      end
+      @(posedge clk);
+      #1;
+      cycle++;
+    end
+    drive_ports();
+    drain();
+    check_drained("backpressure");
+  endtask
+
+  task automatic reset_with_work(bit issue_read, bit issue_write);
+    int unsigned outstanding_reads;
+    int unsigned outstanding_writes;
+
+    sram_req_ready = 1'b1;
+    if (issue_read && !skip_reset_work) begin
+      drive_directed_request(VEC_SRC_BASE, 1'b0);
+      @(negedge clk);
+      sample_and_check();
+      if (issue_write) begin
+        @(posedge clk);
+        #1;
+        cycle++;
+        req_valid[VEC_SRC_BASE] = 1'b0;
+      end
+    end
+    if (issue_write && !skip_reset_work) begin
+      drive_directed_request(VEC_SRC_BASE + 1, 1'b1);
+      @(negedge clk);
+      sample_and_check();
+    end
+    outstanding_reads  = pend_rd.sum();
+    outstanding_writes = pend_wr.sum();
+    if ((issue_read && outstanding_reads == 0) || (issue_write && outstanding_writes == 0)) begin
+      err($sformatf(
+          "reset prerequisite missing: outstanding reads=%0d writes=%0d",
+          outstanding_reads,
+          outstanding_writes
+          ));
+    end
+    n_reset_reads += outstanding_reads;
+    n_reset_writes += outstanding_writes;
+    $display("  accepted work at reset: reads=%0d writes=%0d", outstanding_reads,
+             outstanding_writes);
     apply_reset(3);
-    valid_pct = 0;
+
+    // Leave the request ports idle long enough for the original responses to have arrived.
     run_cycles(SramLatency + 10);
     check_drained("reset");
+  endtask
+
+  task automatic test_reset_mid_traffic();
+    $display("Test: reset during traffic");
+    // Separate banks allow consecutive issues even when bank conflicts are enabled.
+    // With a one-cycle model latency, reset each direction before its response is sampled.
+    if (SramLatency == 1) begin
+      reset_with_work(1'b1, 1'b0);
+      reset_with_work(1'b0, 1'b1);
+    end else begin
+      reset_with_work(1'b1, 1'b1);
+    end
     test_random(500, 50, 90);
   endtask
 
@@ -756,9 +868,18 @@ module sram_arbiter_tb
   // Main sequence
   // ---------------------------------------------------------------------------------------------
   initial begin
-    errors            = 0;
+    if (!$value$plusargs("seed=%d", seed)) begin
+      seed = 0;
+    end
+    void'($value$plusargs("inject_bad_read=%d", inject_bad_read));
+    void'($value$plusargs("force_timeout=%d", force_timeout));
+    void'($value$plusargs("skip_reset_work=%d", skip_reset_work));
+    void'($value$plusargs("skip_bank_stalls=%d", skip_bank_stalls));
     cycle             = 0;
     n_conflict_stalls = 0;
+    n_backpressure    = 0;
+    n_reset_reads     = 0;
+    n_reset_writes    = 0;
     n_transpose       = 0;
     n_unchecked       = 0;
     transpose_mode    = 1'b0;
@@ -784,9 +905,13 @@ module sram_arbiter_tb
 
     apply_reset(5);
 
+    if (force_timeout) begin
+      wait (!force_timeout);
+    end
     if (TestInvalid) begin
       test_invalid();
     end else begin
+      test_backpressure();
       test_mm_burst();
       test_random(RandomCycles, 40, 80);
       test_random(2000, 100, 100);
@@ -804,19 +929,21 @@ module sram_arbiter_tb
     $display("  conflict stalls: %0d, transposed requests: %0d, reads not data-checked: %0d",
              n_conflict_stalls, n_transpose, n_unchecked);
 
-    if (errors == 0) begin
-      $display("PASS: sram_arbiter_tb (BankBusyCycles=%0d, SramLatency=%0d, TestInvalid=%0d)",
-               BankBusyCycles, SramLatency, TestInvalid);
-    end else begin
-      $display("FAIL: %0d errors", errors);
+    if (n_accepted.sum() != n_rd_rsp.sum() + n_wr_cpl.sum() + n_reset_reads + n_reset_writes) begin
+      err("accepted requests do not match completions and reset cancellations");
     end
+    $display({"PASS: sram_arbiter_tb seed=%0d bank_busy=%0d sram_latency=%0d random_cycles=%0d ",
+              "invalid=%0d accepted=%0d reads=%0d writes=%0d reset_reads=%0d reset_writes=%0d ",
+              "backpressure=%0d bank_stalls=%0d transpose=%0d unchecked_reads=%0d"}, seed,
+               BankBusyCycles, SramLatency, RandomCycles, TestInvalid, n_accepted.sum(),
+               n_rd_rsp.sum(), n_wr_cpl.sum(), n_reset_reads, n_reset_writes, n_backpressure,
+               n_conflict_stalls, n_transpose, n_unchecked);
     $finish;
   end
 
   initial begin
     #(TIMEOUT_CYCLES * 10ns);
-    $display("FAIL: timeout");
-    $finish;
+    $fatal(1, "FAIL: timeout");
   end
 
 endmodule

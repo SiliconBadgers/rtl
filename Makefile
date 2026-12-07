@@ -62,3 +62,8 @@ test-hbm-path-cae:
 COMMAND_QUEUES_ARGS ?=
 test-command-queues:
 	$(RUN_PYTHON) scripts/command_queues.py $(COMMAND_QUEUES_ARGS)
+
+.PHONY: test-sram-arbiter
+SRAM_ARBITER_ARGS ?=
+test-sram-arbiter:
+	$(RUN_PYTHON) scripts/sram_arbiter.py $(SRAM_ARBITER_ARGS)

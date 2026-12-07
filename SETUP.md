@@ -69,9 +69,13 @@ reset prerequisites, configuration selection and result counts.
 ## Memory regressions
 
 ```sh
+make test-sram-arbiter
 make test-memory-unit
 make test-memory-unit MEMORY_UNIT_ARGS="--widths 512 --seeds 7 --mode positive"
 ```
+
+See the [standalone SRAM arbiter regression](tb/memory/sram_arbiter/README.md)
+for configurations, negative tests, and results under `build/sram_arbiter/vcs/`.
 
 See the [memory-unit regression guide](tb/memory/README.md) for fixture coverage,
 configuration selection, and results under `build/memory_unit/vcs/`.
