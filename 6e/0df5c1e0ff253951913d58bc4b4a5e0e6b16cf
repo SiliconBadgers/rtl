@@ -1,0 +1,46 @@
+rtl/memory/sram_arbiter/sram_arbiter_pkg.sv
+  s_d90d1a9548ca37::t_6e3f2b332c1c4b 37
+  s_d90d1a9548ca37::t_32bbae640f4b3b 40-42,44-46
+  s_d90d1a9548ca37::t_927fc65c7f635c 22
+rtl/memory/sram_arbiter/sram_arb_addr_decode.sv
+  s_d90d1a9548ca37::t_927fc65c7f635c 16,21-22,30
+tb/memory/memory_unit_arbiter_tb.sv
+  s_d90d1a9548ca37::t_927fc65c7f635c 187
+  s_d90d1a9548ca37::t_6e3f2b332c1c4b 76,207,238
+tb/memory/sram_arbiter/sram_arbiter_tb.sv
+  s_d90d1a9548ca37::t_927fc65c7f635c 71,169,234-236,272,331-332,472
+  s_d90d1a9548ca37::t_6e3f2b332c1c4b 51,149,471,473,851,853-862,899-907
+  s_d90d1a9548ca37::t_d1cbac55f030b5 908-915
+rtl/memory/sram_arbiter/sram_arbiter.sv
+  s_d90d1a9548ca37::t_927fc65c7f635c 29,53,112,167-168,273,277-283
+  s_d90d1a9548ca37::t_316db7adedd23a 284
+tb/memory/sram_arbiter/README.md
+  s_d90d1a9548ca37::t_6e3f2b332c1c4b 17-20
+rtl/memory/sram_arbiter/sram_arb_req_mux.sv
+  s_d90d1a9548ca37::t_927fc65c7f635c 3-4,20,67-68,73
+tb/memory/hbm_path_tb.sv
+  s_d90d1a9548ca37::t_6e3f2b332c1c4b 58,163,194
+  s_d90d1a9548ca37::t_927fc65c7f635c 143
+tb/memory/README.md
+  s_d90d1a9548ca37::t_6e3f2b332c1c4b 132-134
+rtl/memory/README.md
+  s_d90d1a9548ca37::t_6e3f2b332c1c4b 46-48
+rtl/memory/sram_arbiter/sram_arb_port_ctrl.sv
+  s_d90d1a9548ca37::t_927fc65c7f635c 28-29,63,65-70,73
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "6e0df5c1e0ff253951913d58bc4b4a5e0e6b16cf",
+  "prompts": {},
+  "sessions": {
+    "s_d90d1a9548ca37": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a25162-5d18-76c2-abd2-823411397898",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Zeb Taylor <zceboys@gmail.com>"
+    }
+  }
+}
