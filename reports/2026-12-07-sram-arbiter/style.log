@@ -1,0 +1,4 @@
+"/tmp/sb-isaverify-tools/uv/bin/uv" run --locked --group dev "python3" scripts/check_style.py
+All checks passed!
+15 files already formatted
+Style checks passed for 54 SystemVerilog sources

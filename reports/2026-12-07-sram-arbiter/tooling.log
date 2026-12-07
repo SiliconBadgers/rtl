@@ -1,0 +1,6 @@
+"/tmp/sb-isaverify-tools/uv/bin/uv" run --locked "python3" -m unittest discover -s scripts -p 'test_*.py'
+...................................
+----------------------------------------------------------------------
+Ran 35 tests in 2.109s
+
+OK
