@@ -26,7 +26,6 @@ module sram_banked
 );
   localparam int unsigned BANK_WORD_WIDTH = 8 * BANK_WORD_BYTES;
   localparam int unsigned BANK_DEPTH = 1 << BANK_ROW_BITS;
-  localparam int unsigned TILE_OFFSET_BITS = ROW_OFFSET_BITS + BANK_ID_BITS;
 
   typedef enum logic [1:0] {
     Element8  = 2'd1,

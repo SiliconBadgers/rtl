@@ -1,6 +1,7 @@
 // Block 2: copy the winner's request onto unified_req and assign its tag
 // Matrix and Memory Manager addresses are forced to the row; Vector addresses are forced to the
-// granted lane's 128 B slice, and Vector write data is placed in that slice of the row
+// granted lane's 128 B slice unless the read selects a transpose panel.
+// Vector write data is placed in the granted lane's slice of the row.
 module sram_arb_req_mux
   import sram_arbiter_pkg::*;
 (
@@ -16,6 +17,7 @@ module sram_arb_req_mux
 
   input logic [NUM_LANES-1:0]                      vec_req_is_write_i,
   input logic                                      vec_req_transpose_i,
+  input logic [          1:0]                      vec_req_element_width_i,
   input logic [NUM_LANES-1:0][     ADDR_WIDTH-1:0] vec_req_addr_i,
   input logic [NUM_LANES-1:0][LANE_DATA_WIDTH-1:0] vec_req_wdata_i,
 
@@ -62,11 +64,13 @@ module sram_arb_req_mux
       unified_req_o.is_write = matrix_req_is_write_i;
       unified_req_o.size_bytes = matrix_req_size_bytes_i;
     end else if (grant_vec_i != '0) begin
-      unified_req_o.addr = {vec_addr[ADDR_WIDTH-1:ROW_OFFSET_BITS], vec_lane, LANE_OFFSET_BITS'(0)};
+      unified_req_o.addr = vec_req_transpose_i ? vec_addr :
+          {vec_addr[ADDR_WIDTH-1:ROW_OFFSET_BITS], vec_lane, LANE_OFFSET_BITS'(0)};
       unified_req_o.wdata = vec_wdata;
       unified_req_o.is_write = vec_is_write;
       unified_req_o.size_bytes = SIZE_WIDTH'(LANE_BYTES);
       unified_req_o.transpose = vec_req_transpose_i;
+      unified_req_o.element_width = vec_req_transpose_i ? vec_req_element_width_i : '0;
     end
   end
 

@@ -14,8 +14,10 @@ The suite runs seeds 1, 7 and 19 with bank-busy/latency settings of 0/3 and
 completions, SRAM backpressure and reset with accepted work outstanding. The
 2/4 configuration requires an observed bank stall. The invalid-input run
 uses seed 1 and disables only the input-legality assertions so it can check
-the arbiter's handling of those inputs. The SRAM model checks transpose
-request routing but does not implement or check transpose data.
+the arbiter's handling of those inputs. The transpose cases require an
+accepted read at each of the 8-, 16-, and 32-bit widths. The bench checks the
+panel address, encoded width, all four bank groups, and the response tag.
+The SRAM model returns zero data for transpose reads.
 
 The suite also checks that corrupted expected data, missing reset work,
 a missing bank stall and the simulation watchdog produce a nonzero exit

@@ -73,6 +73,7 @@ module memory_unit_arbiter_tb;
   logic [511:0] sram_wr_be;
   req_tag_e sram_tag;
   logic sram_transpose;
+  logic [1:0] sram_element_width;
   logic sram_rsp_valid;
   req_tag_e sram_rsp_tag;
   logic sram_rsp_is_write;
@@ -183,6 +184,7 @@ module memory_unit_arbiter_tb;
     .vec_req_ready_o(vec_req_ready),
     .vec_req_is_write_i(vec_req_is_write),
     .vec_req_transpose_i(1'b0),
+    .vec_req_element_width_i('0),
     .vec_req_addr_i(vec_req_addr),
     .vec_req_wdata_i(vec_req_wdata),
     .vec_rsp_valid_o(vec_rsp_valid),
@@ -202,6 +204,7 @@ module memory_unit_arbiter_tb;
     .sram_wr_be_o(sram_wr_be),
     .sram_tag_o(sram_tag),
     .sram_transpose_o(sram_transpose),
+    .sram_element_width_o(sram_element_width),
     .sram_rsp_valid_i(sram_rsp_valid),
     .sram_rsp_tag_i(sram_rsp_tag),
     .sram_rsp_is_write_i(sram_rsp_is_write),
@@ -232,7 +235,7 @@ module memory_unit_arbiter_tb;
     .wr_be_i(sram_wr_be),
     .tag_i(sram_tag),
     .transpose_i(sram_transpose),
-    .element_width_i(2'b00),
+    .element_width_i(sram_element_width),
     .rsp_valid_o(sram_rsp_valid),
     .rsp_tag_o(sram_rsp_tag),
     .rsp_is_write_o(sram_rsp_is_write),

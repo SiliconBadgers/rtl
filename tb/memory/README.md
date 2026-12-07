@@ -129,9 +129,9 @@ The [banked SRAM test](sram_banked_tb.sv) checks all 32 logical row rotations,
 byte enables, same-row forwarding, address and tag faults, and reset
 cancellation. It also checks 8-, 16-, and 32-bit transpose reads over aligned
 32-row tiles. Each transpose request selects a 16-byte panel in the tile's
-first row and sets the endpoint's `element_width_i` to 1, 2, or 3. The
-arbiter's Vector interface carries a transpose request bit. The fixture
-supplies the element width directly to the SRAM endpoint.
+first row and supplies the element width directly to the endpoint. The
+[arbiter regression](sram_arbiter/README.md) checks forwarding of the panel
+address and element width from the Vector interface.
 
 ## Results
 

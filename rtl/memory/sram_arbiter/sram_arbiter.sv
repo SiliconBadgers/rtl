@@ -26,6 +26,7 @@ module sram_arbiter
   output logic [NUM_LANES-1:0]                      vec_req_ready_o,
   input  logic [NUM_LANES-1:0]                      vec_req_is_write_i,
   input  logic                                      vec_req_transpose_i,
+  input  logic [          1:0]                      vec_req_element_width_i,
   input  logic [NUM_LANES-1:0][     ADDR_WIDTH-1:0] vec_req_addr_i,
   input  logic [NUM_LANES-1:0][LANE_DATA_WIDTH-1:0] vec_req_wdata_i,
   output logic [NUM_LANES-1:0]                      vec_rsp_valid_o,
@@ -49,6 +50,7 @@ module sram_arbiter
   output logic     [WR_BE_WIDTH-1:0] sram_wr_be_o,
   output req_tag_e                   sram_tag_o,
   output logic                       sram_transpose_o,
+  output logic     [            1:0] sram_element_width_o,
 
   // SRAM response
   input logic                      sram_rsp_valid_i,
@@ -107,6 +109,7 @@ module sram_arbiter
     .matrix_req_wdata_i,
     .vec_req_is_write_i,
     .vec_req_transpose_i,
+    .vec_req_element_width_i,
     .vec_req_addr_i,
     .vec_req_wdata_i,
     .mm_req_is_write_i,
@@ -161,7 +164,8 @@ module sram_arbiter
     .sram_wdata_o,
     .sram_wr_be_o,
     .sram_tag_o,
-    .sram_transpose_o
+    .sram_transpose_o,
+    .sram_element_width_o
   );
 
   // Block 6
@@ -266,9 +270,17 @@ module sram_arbiter
     VecReqAligned_A :
     assert property (
       @(posedge clk_i) disable iff (!rst_ni)
-      vec_req_valid_i[lane] |->
+      vec_req_valid_i[lane] && !vec_req_transpose_i |->
         (vec_req_addr_i[lane][ROW_OFFSET_BITS-1:0] == {LANE_IDX_BITS'(lane),
                                                        LANE_OFFSET_BITS'(0)})
+    );
+    VecTransposeLegal_A :
+    assert property (
+      @(posedge clk_i) disable iff (!rst_ni)
+      vec_req_valid_i[lane] && vec_req_transpose_i |->
+        !vec_req_is_write_i[lane] && (vec_req_element_width_i != '0) &&
+        (vec_req_addr_i[lane][TILE_OFFSET_BITS-1:ROW_OFFSET_BITS] == '0) &&
+        (vec_req_addr_i[lane][BANK_WORD_BITS-1:0] == '0)
     );
   end
 

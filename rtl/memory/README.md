@@ -43,11 +43,40 @@ SRAM accepts one access every cycle and Block 4 never stalls. Set it to match th
 - Misaligned addresses are forced to the aligned row (Matrix, MM) or lane slice (Vector);
   'MmReqAligned_A', 'MatrixReqAligned_A' and 'VecReqAligned_A' report them in simulation.
 - Responses with a tag above 'TagVec3' are dropped; 'RspTagLegal_A' reports them.
-- 'sram_transpose_o' passes 'vec_req_transpose_i' through for Vector requests and is 0 otherwise.
-  The transpose itself is done by the SRAM side.
 - Fixed priority can starve Vector lanes under sustained MM or Matrix traffic.
 - Assertions are inside 'ifndef SYNTHESIS'.
 - 'sram_arbiter' supports 'NUM_LANES = 4' only; elaboration stops with an error otherwise.
 - Reset: the arbiter holds no accepted work. Requests already in the SRAM pipeline must be
   discarded by the SRAM on the same reset.
 - Port names 'sb_*' mean scoreboard, as agreed in the I/O scheme; they are not a project prefix.
+
+## Vector transpose reads
+
+Set the shared `vec_req_transpose_i` to 1 and set `vec_req_element_width_i`
+to `2'b01`, `2'b10`, or `2'b11` for 8-, 16-, or 32-bit elements,
+respectively. `2'b00` is reserved for transpose reads. Every valid Vector
+lane must offer a read while the shared transpose flag is high. Hold each
+lane's valid and address and both shared sidebands stable until that lane
+handshakes. The arbiter passes both sidebands to SRAM for transpose reads and
+drives both to zero for ordinary requests.
+
+A transpose tile is 32 consecutive 512-byte rows starting at a 16 KiB
+boundary. For panel `p` from 0 through 31, each lane supplies the byte
+address `tile_base + 16*p`. Bits `[13:9]` and `[3:0]` are zero and bits
+`[8:4]` select the panel. Lane `i` uses the same panel address formula
+regardless of its lane index. An ordinary request from lane `i` uses
+`row_base + 128*i`. The arbiter preserves the transpose panel address and
+checks all four bank groups for conflicts.
+
+Banked SRAM gathers 16 bytes from the selected panel in each row. For
+elements of `E` bytes, source row `r` and element column `c` in the panel
+appear at byte offset `E * (32*c + r)` in the 512-byte result. The response
+tag selects lane `i`, which receives bytes `128*i` through `128*i + 127`
+while `vec_rsp_valid_o[i]` is high. This gives each lane four, two, or one
+consecutive panel columns for 8-, 16-, or 32-bit elements. For example, a
+32-bit read from lane 2 at panel 5 uses `tile_base + 80` and returns column
+2 of that panel in ascending row order.
+
+The [arbiter regression](../../tb/memory/sram_arbiter/README.md) checks
+request forwarding and response tags. The [banked SRAM testbench](../../tb/memory/sram_banked_tb.sv)
+checks the returned bytes at all three widths.
