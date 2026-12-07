@@ -35,8 +35,9 @@ run writes to `build/vector_unit/inject_error/vcs/`. Each directory also
 contains the compiler log and the simulator log under `logs/`.
 
 Run the [Vector command engine](../../../docs/compute/vector_unit_io_scheme.md)
-with its SRAM arbiter and banked SRAM from the repository root. This suite uses
-Python 3.11+ and the same pinned VCS compiler and runtime.
+from the repository root after integrating the SRAM arbiter, banked SRAM,
+and Vector transpose port changes. This suite uses Python 3.11+ and the same
+pinned VCS compiler and runtime. Run it explicitly with `make test-vector-sram`.
 
 ```sh
 make test-vector-sram

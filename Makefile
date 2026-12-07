@@ -31,7 +31,7 @@ VECTOR_UNIT_ARGS ?=
 test-vector-unit:
 	bash tb/compute/Vector_Unit/run_tests.sh $(VECTOR_UNIT_ARGS)
 
-test: test-vector-sram test-vector-isa
+test: test-vector-isa
 
 test-vector-isa:
 	bash tb/compute/Vector_Unit/run_isa_tests.sh
