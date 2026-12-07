@@ -1,0 +1,19 @@
+tb/compute/Vector_Unit/isa_vectors.py
+  s_1c7b0c4c3c9d38::t_159eaec404891c 149-154,386-404
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "953eac58629812d2ec24799ee38b034ded90dd99",
+  "prompts": {},
+  "sessions": {
+    "s_1c7b0c4c3c9d38": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a23223-bc8b-7c83-9852-dc5127d81ac4",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Zeb Taylor <zceboys@gmail.com>"
+    }
+  }
+}
