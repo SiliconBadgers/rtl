@@ -1,0 +1,29 @@
+reports/2026-12-07-sram-arbiter/arbiter.json
+  s_11ca5a289ef741::t_0e89c3d31446b4 1-483
+reports/2026-12-07-sram-arbiter/direct-negative.json
+  s_11ca5a289ef741::t_06e3edee88cb9a 1-72
+reports/2026-12-07-sram-arbiter/latency1.json
+  s_11ca5a289ef741::t_9c980cc4ab1aa9 1-86
+reports/2026-12-07-sram-arbiter/memory.json
+  s_11ca5a289ef741::t_c414670f4d0edd 1-1312
+reports/2026-12-07-sram-arbiter/style.log
+  s_11ca5a289ef741::t_29ca6fe30f7fda 1-4
+reports/2026-12-07-sram-arbiter/tooling.log
+  s_11ca5a289ef741::t_d3c5688334b5c1 1-6
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "934db265b997fdaa2dbe648c591d43f2ac846f31",
+  "prompts": {},
+  "sessions": {
+    "s_11ca5a289ef741": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2475f-ff44-7453-ae33-fecda98bc84f",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Zeb Taylor <zceboys@gmail.com>"
+    }
+  }
+}
