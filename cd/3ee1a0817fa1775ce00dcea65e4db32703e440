@@ -1,0 +1,19 @@
+reports/2026-12-07-vector-transpose/README.md
+  s_d90d1a9548ca37::t_c1735d62ead1ba 72-99
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "cd3ee1a0817fa1775ce00dcea65e4db32703e440",
+  "prompts": {},
+  "sessions": {
+    "s_d90d1a9548ca37": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a25162-5d18-76c2-abd2-823411397898",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Zeb Taylor <zceboys@gmail.com>"
+    }
+  }
+}
