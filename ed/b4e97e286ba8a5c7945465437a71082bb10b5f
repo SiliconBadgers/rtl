@@ -1,0 +1,46 @@
+tb/compute/Vector_Unit/vec_isa_tb.sv
+  s_d90d1a9548ca37::t_342b5b02364f41 41
+tb/compute/Vector_Unit/vector_unit_tb.sv
+  s_d90d1a9548ca37::t_afdb6e725de85b 16-29,57-65,71-73,82-93,179-187,190,296-384,392,394,396-404,407-410,525,527-528
+  s_d90d1a9548ca37::t_f2a487c2998803 66-67,385-391,393,395,405-406,529-533
+  s_d90d1a9548ca37::t_0a07b3c1ba7143 68
+tb/compute/Vector_Unit/vec_simd_tb.sv
+  s_d90d1a9548ca37::t_342b5b02364f41 72
+rtl/compute/Vector_Unit/vector_unit.sv
+  s_d90d1a9548ca37::t_4cb4be0128160f 445-451
+  s_d90d1a9548ca37::t_342b5b02364f41 6-7,18-31,95-103,105-106,140-147,149-153,155-156,159-161,163-164,168-169,172,178,180,186-188,190,264-289,291-309,311-314,320-321,323-325,327,357,362
+  s_d90d1a9548ca37::t_e0109f092dfe35 104,154,162,170,290,310
+rtl/compute/Vector_Unit/vec_simd.sv
+  s_d90d1a9548ca37::t_342b5b02364f41 24,150
+rtl/compute/Vector_Unit/vector_kernel_engine.sv
+  s_d90d1a9548ca37::t_5e6caf13d3026f 69-70
+  s_d90d1a9548ca37::t_a67de5d006d753 1-7,10-15,17,19-44,48-62,64-66,71-86,90-94,101-105,109-126,128-136,138-141,143-199
+  s_d90d1a9548ca37::t_5c14402983815d 99,106-108
+  s_d90d1a9548ca37::t_92cc114174edff 16,45-47,63,67-68,87-89,95-98,100,127,137,142
+  s_d90d1a9548ca37::t_4cb4be0128160f 8-9,18
+rtl/compute/Vector_Unit/register_file.sv
+  s_d90d1a9548ca37::t_342b5b02364f41 38,116
+  s_d90d1a9548ca37::t_4cb4be0128160f 32-33
+tb/compute/Vector_Unit/run_tests.sh
+  s_d90d1a9548ca37::t_342b5b02364f41 80
+tb/compute/Vector_Unit/README.md
+  s_d90d1a9548ca37::t_5d2a723ed483de 9,47-51
+docs/compute/vector_unit_io_scheme.md
+  s_d90d1a9548ca37::t_85428893aef473 1,4-9,11,55-81
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "edb4e97e286ba8a5c7945465437a71082bb10b5f",
+  "prompts": {},
+  "sessions": {
+    "s_d90d1a9548ca37": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a25162-5d18-76c2-abd2-823411397898",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Zeb Taylor <zceboys@gmail.com>"
+    }
+  }
+}
