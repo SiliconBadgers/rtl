@@ -6,7 +6,7 @@ Tests for the SIMD vector unit in `rtl/compute/Vector_Unit` (top `vec_simd`; sou
 
 | Testbench | What it checks |
 | --- | --- |
-| `vector_unit_tb.sv` | Vector command decode, real SRAM, 8-/16-/32-bit transpose addressing and lane slices, ADD.I32, raw SUB.I32 and FMA.F32, write milestones, Memory/Vector request contention, and reset with a read in flight. |
+| `vector_unit_tb.sv` | Vector command decode, real SRAM, 8-/16-/32-bit transpose addressing and lane slices, ADD.I32, raw SUB.I32 and FMA.F32, write milestones, Memory/Vector request contention, reset with a read in flight, and kernel actions through the same SRAM interface. |
 | `vec_isa_tb.sv` | Executes a directed case for every catalogue signature, faults every reserved encoding, and compares seeded arithmetic results and faults with a Python reference at four or eight lanes. |
 | `vec_simd_tb.sv` | 139 directed checks at `NumLanes = 4`. Builds every value from zero registers through commands, then checks SETVL, scalar and vector ADD/SUB, IOTA, PERMUTE, EQ/LT with a masked ADD, PAND, PNOT (lanes at or above VL kept), vector and scalar SELECT, CAST I32↔F32, FMA.F32, DIV.F32 (multi-cycle), vector and scalar DIVMOD, RSQRT, EXP, REDUCE SUM/MAX, floating SUM signed zero at full and reduced VL (SUM.F32_F32, SUM.F16_F32), the ADD_SAT saturation count, an illegal command, the sticky fault, reset recovery, divide by zero writing nothing and SETVL above `NumLanes`. |
 
@@ -44,7 +44,11 @@ bash tb/compute/Vector_Unit/run_tests.sh --integration --missing-stall
 bash tb/compute/Vector_Unit/run_tests.sh --integration --missing-reset
 ```
 
-The normal run compares 384 output words and 384 transpose bytes. The negative
+The normal run compares 384 row-operation output words and 384 transpose bytes.
+It also checks that a kernel load/store copies one 64-bit value per lane and
+preserves the other 60 words in the row. A 64-bit SIMD sum checks scalar
+readback, and four invalid actions check sticky faults and reset recovery.
+The negative
 runs must return nonzero and report `MISSING_STALL` and `MISSING_RESET`
 respectively. Results are in `build/vector_sram/vcs/summary.md`, with separate
 `build/vector_sram/missing_stall/vcs/` and `build/vector_sram/missing_reset/vcs/`

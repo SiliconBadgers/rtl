@@ -21,6 +21,7 @@ module vec_simd #(
   input logic memory_write_i,
   input logic [NumLanes-1:0][63:0] memory_wdata_i,
   output logic [NumLanes-1:0][63:0] memory_rdata_o,
+  output logic [63:0] scalar_rdata_o,
   output logic vector_result_o,  // this command commits a primary vector result
   output logic done_o,  // command committed this cycle
   output logic error_o,  // command faulted (or sequence already faulted)
@@ -146,6 +147,7 @@ module vec_simd #(
     .memory_write_i(memory_write_i && !valid_i && !running && !faulted_o),
     .memory_wdata_i(memory_wdata_i),
     .memory_rdata_o(memory_rdata_o),
+    .scalar_rdata_o,
     .lane_mask_i(wr_lane_mask),
     .waddr_d_i(d_code),
     .wren_v_d_i(wr_v_d),

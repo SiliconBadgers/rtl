@@ -77,7 +77,7 @@ while IFS= read -r line; do
   [[ -n "$line" ]] && sources+=("$ROOT/$line")
 done < "$RTL_DIR/vec_simd.f"
 if [[ "$integration" == 1 ]]; then
-  sources+=("$RTL_DIR/vector_unit.sv")
+  sources+=("$RTL_DIR/vector_kernel_engine.sv" "$RTL_DIR/vector_unit.sv")
 fi
 sources+=("$TB_DIR/$top.sv")
 

@@ -13,6 +13,20 @@ module vector_unit_tb;
   localparam logic [31:0] FLOAT_B = 'h8600;
   localparam logic [31:0] FLOAT_C = 'h8800;
 
+  localparam logic [31:0] KERNEL_SOURCE = 'h8a00;
+  localparam logic [31:0] KERNEL_DESTINATION = 'h8c00;
+  localparam logic [1:0] ACTION_LOAD = 2'd0;
+  localparam logic [1:0] ACTION_STORE = 2'd1;
+  localparam logic [1:0] ACTION_SIMD = 2'd2;
+  localparam logic [1:0] ACTION_RESERVED = 2'd3;
+  localparam logic [4:0] LOAD_ELEMENT = 5'd15;
+  localparam logic [4:0] STORE_ELEMENT = 5'd5;
+  localparam logic [31:0] SETVL_ONE = {3'd0, 7'd0, 4'd0, 5'd18, 13'd0};
+  localparam logic [31:0] ADD_ONES = {3'd1, 7'd3, 4'd8, 5'd18, 5'd18, 8'd0};
+  localparam logic [31:0] DOUBLE_S0 = {3'd1, 7'd3, 4'd8, 5'd8, 5'd8, 8'd0};
+  localparam logic [31:0] SETVL_S0 = {3'd0, 7'd0, 4'd0, 5'd8, 13'd0};
+  localparam logic [31:0] REDUCE_SUM_I64 = {3'd3, 7'd3, 4'd10, 5'd6, 13'd0};
+
   logic clk = 1'b0;
   logic rst_n = 1'b0;
   logic cmd_valid = 1'b0, cmd_ready, vector_idle, vector_fault;
@@ -40,9 +54,23 @@ module vector_unit_tb;
   int unsigned milestones = 0, word_checks = 0, transpose_byte_checks = 0;
   int unsigned reads = 0, writes = 0, mm_contention = 0, reset_pending = 0;
 
+  logic kernel_active = 1'b0, action_valid = 1'b0;
+  logic action_ready, action_done, action_fault;
+  logic [1:0] action_kind = '0;
+  logic [ADDR_WIDTH-1:0] action_addr = '0;
+  logic [2:0] action_reg = '0;
+  logic [4:0] action_element = '0;
+  logic [31:0] action_instruction = '0;
+  logic [63:0] scalar_rdata;
+  int unsigned kernel_reads = 0, kernel_writes = 0, kernel_completions = 0;
+  int unsigned kernel_lane_checks = 0, kernel_neighbor_checks = 0;
+  int unsigned kernel_scalar_checks = 0, kernel_fault_checks = 0;
+
   always #5 clk = ~clk;
 
-  vector_unit u_vector (
+  vector_unit #(
+    .EnableKernel(1'b1)
+  ) u_vector (
     .clk_i(clk),
     .rst_ni(rst_n),
     .cmd_valid_i(cmd_valid),
@@ -51,6 +79,18 @@ module vector_unit_tb;
     .milestone_inc_o(increment),
     .idle_o(vector_idle),
     .fault_o(vector_fault),
+    .kernel_active_i(kernel_active),
+    .action_valid_i(action_valid),
+    .action_ready_o(action_ready),
+    .action_kind_i(action_kind),
+    .action_addr_i(action_addr),
+    .action_reg_i(action_reg),
+    .action_element_i(action_element),
+    .action_wide_i(1'b1),
+    .action_instruction_i(action_instruction),
+    .action_done_o(action_done),
+    .action_fault_o(action_fault),
+    .scalar_rdata_o(scalar_rdata),
     .vec_req_valid_o(vector_valid),
     .vec_req_ready_i(vector_ready),
     .vec_req_is_write_o(vector_write),
@@ -136,10 +176,18 @@ module vector_unit_tb;
       if (sram_fault) begin
         $fatal(1, "SRAM rejected a request");
       end
-      if (|(vector_valid & vector_ready & ~vector_write)) begin
+      if (kernel_active) begin
+        kernel_reads <= kernel_reads + $countones(vector_valid & vector_ready & ~vector_write);
+        kernel_writes <= kernel_writes + $countones(vector_valid & vector_ready & vector_write);
+        kernel_completions <= kernel_completions + int'(action_done);
+        if (increment != 0 || cmd_ready) begin
+          $fatal(1, "Kernel action signaled legacy command progress or readiness");
+        end
+      end
+      if (!kernel_active && (|(vector_valid & vector_ready & ~vector_write))) begin
         reads <= reads + 1;
       end
-      if (|(vector_valid & vector_ready & vector_write)) begin
+      if (!kernel_active && (|(vector_valid & vector_ready & vector_write))) begin
         writes <= writes + 1;
       end
       if ((|vector_valid) && mm_valid && mm_ready && !(|vector_ready)) begin
@@ -243,6 +291,121 @@ module vector_unit_tb;
     end
     @(negedge clk);
     check_transpose = 1'b0;
+  endtask
+
+  task automatic run_action(logic [1:0] kind, logic [ADDR_WIDTH-1:0] addr = '0,
+                            logic [2:0] reg_index = '0, logic [4:0] element_index = '0,
+                            logic [31:0] instruction = '0, bit expect_fault = 1'b0);
+    int unsigned reads_before, writes_before;
+    reads_before = kernel_reads;
+    writes_before = kernel_writes;
+    action_kind = kind;
+    action_addr = addr;
+    action_reg = reg_index;
+    action_element = element_index;
+    action_instruction = instruction;
+    action_valid = 1'b1;
+    do @(posedge clk); while (!action_ready);
+    @(negedge clk);
+    action_valid = 1'b0;
+    while (!action_done && !action_fault) begin
+      if (action_ready) begin
+        $fatal(1, "Kernel accepted another action before completing kind %0d", kind);
+      end
+      @(negedge clk);
+    end
+    if (expect_fault) begin
+      repeat (2) begin
+        if (!action_fault || action_done || action_ready || vector_valid != '0 ||
+            kernel_reads != reads_before || kernel_writes != writes_before) begin
+          $fatal(1, "Illegal kernel action kind=%0d addr=%h did not fault without SRAM traffic",
+                 kind, addr);
+        end
+        @(negedge clk);
+      end
+      kernel_fault_checks++;
+      rst_n = 1'b0;
+      repeat (2) @(negedge clk);
+      rst_n = 1'b1;
+      @(negedge clk);
+      if (!action_ready || action_fault || action_done || (|vector_rsp_valid)) begin
+        $fatal(1, "Reset did not restore the kernel action interface");
+      end
+    end else begin
+      if (!action_done || action_fault) begin
+        $fatal(1, "Kernel action kind=%0d instruction=%h failed", kind, instruction);
+      end
+      @(negedge clk);
+      if (action_done) begin
+        $fatal(1, "Kernel action completion lasted more than one cycle");
+      end
+    end
+  endtask
+
+  task automatic check_kernel_actions();
+    logic [DATA_WIDTH-1:0] source, destination, actual;
+    logic [63:0] values[NUM_LANES];
+    int unsigned store_word;
+
+    for (int word_index = 0; word_index < DATA_WIDTH / 64; word_index++) begin
+      source[64*word_index+:64] = 64'hfeed_face_0123_4567 ^ 64'(word_index);
+      destination[64*word_index+:64] = 64'hdeaf_beef_89ab_cdef ^ 64'(word_index);
+    end
+    for (int lane = 0; lane < NUM_LANES; lane++) begin
+      values[lane] = {32'(lane + 1), 32'(lane)};
+      source[lane*LANE_DATA_WIDTH+64*LOAD_ELEMENT+:64] = values[lane];
+    end
+    write_row(KERNEL_SOURCE, source);
+    write_row(KERNEL_DESTINATION, destination);
+
+    kernel_active = 1'b1;
+    run_action(ACTION_LOAD, KERNEL_SOURCE, 3'd6, LOAD_ELEMENT);
+    run_action(ACTION_STORE, KERNEL_DESTINATION, 3'd6, STORE_ELEMENT);
+    read_row(KERNEL_DESTINATION, actual);
+    for (int word_index = 0; word_index < DATA_WIDTH / 64; word_index++) begin
+      store_word = word_index % (LANE_DATA_WIDTH / 64);
+      if (store_word == STORE_ELEMENT) begin
+        if (actual[64*word_index+:64] !== values[word_index/(LANE_DATA_WIDTH/64)]) begin
+          $fatal(1, "Kernel wide load/store corrupted destination word %0d", word_index);
+        end
+        kernel_lane_checks++;
+      end else begin
+        if (actual[64*word_index+:64] !== destination[64*word_index+:64]) begin
+          $fatal(1, "Kernel wide store modified neighboring word %0d", word_index);
+        end
+        kernel_neighbor_checks++;
+      end
+    end
+
+    // Set the active length to four before summing V6 into S2.
+    run_action(ACTION_SIMD, .instruction(SETVL_ONE));
+    run_action(ACTION_SIMD, .instruction(ADD_ONES));
+    run_action(ACTION_SIMD, .instruction(DOUBLE_S0));
+    run_action(ACTION_SIMD, .instruction(SETVL_S0));
+    run_action(ACTION_SIMD, .instruction(REDUCE_SUM_I64));
+    if (scalar_rdata !== 64'd4) begin
+      $fatal(1, "Wrong kernel scalar result from S0: %h", scalar_rdata);
+    end
+    kernel_scalar_checks++;
+    action_reg = 3'd2;
+    @(negedge clk);
+    if (scalar_rdata !== 64'h0000_000a_0000_0006) begin
+      $fatal(1, "Wrong kernel scalar result from SUM.I64_I64 in S2: %h", scalar_rdata);
+    end
+    kernel_scalar_checks++;
+
+    run_action(ACTION_LOAD, KERNEL_SOURCE + 32'd8, .expect_fault(1'b1));
+    run_action(ACTION_STORE, KERNEL_DESTINATION, .element_index(5'd16), .expect_fault(1'b1));
+    run_action(ACTION_RESERVED, .expect_fault(1'b1));
+    run_action(ACTION_SIMD, .instruction(32'he000_0000), .expect_fault(1'b1));
+    run_action(ACTION_SIMD, .instruction(SETVL_ONE));
+    kernel_active = 1'b0;
+
+    if (kernel_reads != 8 || kernel_writes != 4 || kernel_completions != 8 ||
+        kernel_lane_checks != 4 || kernel_neighbor_checks != 60 || kernel_scalar_checks != 2 ||
+        kernel_fault_checks != 4) begin
+      $fatal(1, "Unexpected kernel regression counts");
+    end
   endtask
 
   initial begin
@@ -359,10 +522,15 @@ module vector_unit_tb;
         milestones != 6) begin
       $fatal(1, "Unexpected Vector regression counts");
     end
+    check_kernel_actions();
     $display({"RESULT status=PASS word_checks=%0d transpose_byte_checks=%0d ",
-              "reads=%0d writes=%0d milestones=%0d mm_contention=%0d reset_pending=%0d"},
-               word_checks, transpose_byte_checks, reads, writes, milestones, mm_contention,
-               reset_pending);
+              "reads=%0d writes=%0d milestones=%0d mm_contention=%0d reset_pending=%0d ",
+              "kernel_reads=%0d kernel_writes=%0d kernel_completions=%0d ",
+              "kernel_lane_checks=%0d kernel_neighbor_checks=%0d ",
+              "kernel_scalar_checks=%0d kernel_fault_checks=%0d"}, word_checks,
+               transpose_byte_checks, reads, writes, milestones, mm_contention, reset_pending,
+               kernel_reads, kernel_writes, kernel_completions, kernel_lane_checks,
+               kernel_neighbor_checks, kernel_scalar_checks, kernel_fault_checks);
     $finish;
   end
 

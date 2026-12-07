@@ -3,7 +3,8 @@ module vector_unit
   import sram_arbiter_pkg::*;
 #(
   parameter int unsigned CommandWidth = 512,
-  parameter int unsigned CounterWidth = 32
+  parameter int unsigned CounterWidth = 32,
+  parameter bit EnableKernel = 1'b0
 ) (
   input logic clk_i,
   input logic rst_ni,
@@ -13,6 +14,20 @@ module vector_unit
   output logic [1:0] milestone_inc_o,
   output logic idle_o,
   output logic fault_o,
+
+  // Hold ownership through the last action's completion or fault.
+  input logic kernel_active_i,
+  input logic action_valid_i,
+  output logic action_ready_o,
+  input logic [1:0] action_kind_i,
+  input logic [ADDR_WIDTH-1:0] action_addr_i,
+  input logic [2:0] action_reg_i,
+  input logic [4:0] action_element_i,
+  input logic action_wide_i,
+  input logic [31:0] action_instruction_i,
+  output logic action_done_o,
+  output logic action_fault_o,
+  output logic [63:0] scalar_rdata_o,
 
   output logic [NUM_LANES-1:0] vec_req_valid_o,
   input logic [NUM_LANES-1:0] vec_req_ready_i,
@@ -77,6 +92,18 @@ module vector_unit
   logic [2:0] memory_reg;
   logic memory_write;
   logic [NUM_LANES-1:0][63:0] memory_wdata, memory_rdata;
+  logic [63:0] scalar_rdata;
+  logic kernel_selected, kernel_claimed, kernel_ready, kernel_done, kernel_fault;
+  logic kernel_simd_valid, kernel_memory_write;
+  logic [31:0] kernel_simd_command;
+  logic [2:0] kernel_memory_reg;
+  logic [NUM_LANES-1:0][63:0] kernel_memory_wdata;
+  logic [NUM_LANES-1:0] row_req_valid, row_req_is_write;
+  logic [NUM_LANES-1:0] kernel_req_valid, kernel_req_is_write;
+  logic row_req_transpose, kernel_req_transpose;
+  logic [1:0] row_req_width, kernel_req_width;
+  logic [NUM_LANES-1:0][ADDR_WIDTH-1:0] row_req_addr, kernel_req_addr;
+  logic [NUM_LANES-1:0][LANE_DATA_WIDTH-1:0] row_req_wdata, kernel_req_wdata;
 
   if (CommandWidth <= USE_C_BIT + 1 || NUM_LANES != 4) begin : gen_configuration_check
     $error("vector_unit requires a command record with padding and four SRAM lanes");
@@ -110,44 +137,57 @@ module vector_unit
                          (src_b_addr[ROW_OFFSET_BITS-1:0] == '0) &&
                          (dst_addr[ROW_OFFSET_BITS-1:0] == '0);
 
-  assign idle_o = (state_q == Idle) || (state_q == Faulted);
-  assign cmd_ready_o = rst_ni && (state_q == Idle);
+  assign kernel_claimed = EnableKernel && kernel_active_i;
+  assign kernel_selected = kernel_claimed && (state_q == Idle);
+  assign idle_o = ((state_q == Idle) && !kernel_claimed) || (state_q == Faulted);
+  assign cmd_ready_o = rst_ni && (state_q == Idle) && !kernel_claimed;
+  assign action_ready_o = kernel_selected && kernel_ready;
+  assign action_done_o = kernel_done;
+  assign action_fault_o = kernel_fault;
+  assign scalar_rdata_o = kernel_selected ? scalar_rdata : '0;
   assign fault_o = (state_q == Faulted);
-  assign accepted = vec_req_valid_o & vec_req_ready_i;
+  assign accepted = row_req_valid & vec_req_ready_i;
+
+  assign vec_req_valid_o = kernel_selected ? kernel_req_valid : row_req_valid;
+  assign vec_req_is_write_o = kernel_selected ? kernel_req_is_write : row_req_is_write;
+  assign vec_req_transpose_o = kernel_selected ? kernel_req_transpose : row_req_transpose;
+  assign vec_req_element_width_o = kernel_selected ? kernel_req_width : row_req_width;
+  assign vec_req_addr_o = kernel_selected ? kernel_req_addr : row_req_addr;
+  assign vec_req_wdata_o = kernel_selected ? kernel_req_wdata : row_req_wdata;
 
   always_comb begin
-    vec_req_valid_o = '0;
-    vec_req_is_write_o = '0;
-    vec_req_transpose_o = 1'b0;
-    vec_req_element_width_o = '0;
-    vec_req_addr_o = '0;
-    vec_req_wdata_o = '0;
+    row_req_valid = '0;
+    row_req_is_write = '0;
+    row_req_transpose = 1'b0;
+    row_req_width = '0;
+    row_req_addr = '0;
+    row_req_wdata = '0;
     completed = '0;
     case (state_q)
       ReadA: begin
-        vec_req_valid_o = ~sent_q;
-        vec_req_transpose_o = transpose_a_q;
-        vec_req_element_width_o = transpose_a_q ? 2'd3 : 2'd0;
+        row_req_valid = ~sent_q;
+        row_req_transpose = transpose_a_q;
+        row_req_width = transpose_a_q ? 2'd3 : 2'd0;
         for (int lane = 0; lane < NUM_LANES; lane++) begin
-          vec_req_addr_o[lane] = transpose_a_q ? src_a_addr_q :
+          row_req_addr[lane] = transpose_a_q ? src_a_addr_q :
               src_a_addr_q | ADDR_WIDTH'(LANE_BYTES * lane);
         end
         completed = vec_rsp_valid_i;
       end
       ReadB, ReadC: begin
-        vec_req_valid_o = ~sent_q;
+        row_req_valid = ~sent_q;
         for (int lane = 0; lane < NUM_LANES; lane++) begin
-          vec_req_addr_o[lane] = (state_q == ReadB ? src_b_addr_q : src_c_addr_q) |
+          row_req_addr[lane] = (state_q == ReadB ? src_b_addr_q : src_c_addr_q) |
                                  ADDR_WIDTH'(LANE_BYTES * lane);
         end
         completed = vec_rsp_valid_i;
       end
       WriteRow: begin
-        vec_req_valid_o = ~sent_q;
-        vec_req_is_write_o = '1;
-        vec_req_wdata_o = row_result_q;
+        row_req_valid = ~sent_q;
+        row_req_is_write = '1;
+        row_req_wdata = row_result_q;
         for (int lane = 0; lane < NUM_LANES; lane++) begin
-          vec_req_addr_o[lane] = dst_addr_q | ADDR_WIDTH'(LANE_BYTES * lane);
+          row_req_addr[lane] = dst_addr_q | ADDR_WIDTH'(LANE_BYTES * lane);
           completed[lane] = sram_wr_done_i && (sram_wr_tag_i == vec_lane_tag(LANE_IDX_BITS'(lane)));
         end
       end
@@ -221,18 +261,70 @@ module vector_unit
     end
   end
 
+  if (EnableKernel) begin : gen_kernel
+    vector_kernel_engine u_kernel (
+      .clk_i,
+      .rst_ni,
+      .action_valid_i(action_valid_i && kernel_selected),
+      .action_ready_o(kernel_ready),
+      .action_kind_i,
+      .action_addr_i,
+      .action_reg_i,
+      .action_element_i,
+      .action_wide_i,
+      .action_instruction_i,
+      .action_done_o(kernel_done),
+      .fault_o(kernel_fault),
+      .simd_valid_o(kernel_simd_valid),
+      .simd_command_o(kernel_simd_command),
+      .simd_done_i(simd_done && kernel_selected),
+      .simd_error_i(simd_error && kernel_selected),
+      .memory_reg_o(kernel_memory_reg),
+      .memory_write_o(kernel_memory_write),
+      .memory_wdata_o(kernel_memory_wdata),
+      .memory_rdata_i(memory_rdata),
+      .vec_req_valid_o(kernel_req_valid),
+      .vec_req_ready_i(kernel_selected ? vec_req_ready_i : '0),
+      .vec_req_is_write_o(kernel_req_is_write),
+      .vec_req_transpose_o(kernel_req_transpose),
+      .vec_req_element_width_o(kernel_req_width),
+      .vec_req_addr_o(kernel_req_addr),
+      .vec_req_wdata_o(kernel_req_wdata),
+      .vec_rsp_valid_i(kernel_selected ? vec_rsp_valid_i : '0),
+      .vec_rsp_rdata_i,
+      .sram_wr_done_i(sram_wr_done_i && kernel_selected),
+      .sram_wr_tag_i
+    );
+  end else begin : gen_no_kernel
+    assign kernel_ready = 1'b0;
+    assign kernel_done = 1'b0;
+    assign kernel_fault = 1'b0;
+    assign kernel_simd_valid = 1'b0;
+    assign kernel_simd_command = '0;
+    assign kernel_memory_reg = '0;
+    assign kernel_memory_write = 1'b0;
+    assign kernel_memory_wdata = '0;
+    assign kernel_req_valid = '0;
+    assign kernel_req_is_write = '0;
+    assign kernel_req_transpose = 1'b0;
+    assign kernel_req_width = '0;
+    assign kernel_req_addr = '0;
+    assign kernel_req_wdata = '0;
+  end
+
   vec_simd #(
     .NumLanes(NUM_LANES)
   ) u_simd (
     .clk_i,
     .rst_ni,
-    .valid_i(simd_valid),
-    .command_i(simd_command),
+    .valid_i(kernel_selected ? kernel_simd_valid : simd_valid),
+    .command_i(kernel_selected ? kernel_simd_command : simd_command),
     .strict_i(1'b0),
-    .memory_reg_i(memory_reg),
-    .memory_write_i(memory_write),
-    .memory_wdata_i(memory_wdata),
+    .memory_reg_i(kernel_selected ? kernel_memory_reg : memory_reg),
+    .memory_write_i(kernel_selected ? kernel_memory_write : memory_write),
+    .memory_wdata_i(kernel_selected ? kernel_memory_wdata : memory_wdata),
     .memory_rdata_o(memory_rdata),
+    .scalar_rdata_o(scalar_rdata),
     .done_o(simd_done),
     .vector_result_o(simd_vector_result),
     .error_o(simd_error),
@@ -262,12 +354,12 @@ module vector_unit
       row_b_q <= '0;
       row_c_q <= '0;
       row_result_q <= '0;
-    end else if (simd_error) begin
+    end else if (simd_valid && simd_error) begin
       state_q <= Faulted;
     end else begin
       case (state_q)
         Idle: begin
-          if (cmd_valid_i) begin
+          if (cmd_valid_i && cmd_ready_o) begin
             if (command_valid) begin
               src_a_addr_q <= src_a_addr;
               src_b_addr_q <= src_b_addr;
@@ -350,6 +442,13 @@ module vector_unit
     end
   end
 `ifndef SYNTHESIS
+  KernelOwnershipHeld_A :
+  assert property (
+    @(posedge clk_i) disable iff (!rst_ni)
+    kernel_selected && !kernel_ready && !kernel_fault |=>
+      kernel_selected || kernel_done || kernel_fault
+  );
+
   SimdControlKnown_A :
   assert property (@(posedge clk_i) disable iff (!rst_ni) simd_valid |-> !$isunknown(
     {simd_done, simd_vector_result, simd_error}

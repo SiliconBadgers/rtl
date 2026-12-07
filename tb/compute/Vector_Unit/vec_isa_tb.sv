@@ -38,6 +38,7 @@ module vec_isa_tb #(
     .memory_write_i(memory_write),
     .memory_wdata_i(memory_data),
     .memory_rdata_o(memory_read),
+    .scalar_rdata_o(),
     .done_o(done),
     .error_o(error),
     .busy_o(busy),

@@ -1,13 +1,14 @@
-# Vector row operations
+# Vector row and kernel interfaces
 
 `vector_unit` accepts `VECTOR_RUN` records from the Vector queue and shares
-banked SRAM through its four Vector request ports. A local RTL sequencer runs
-row operations with the [32-bit SIMD unit](../simd-isa.md). The operation IDs
-below define the interface for this sequencer. The
-[top-level command format](../command-format.md#vector-run-command) describes the
-proposed local RISC-V controller.
+banked SRAM through its four Vector request ports. For operations 1 and 2, a local RTL sequencer runs a single row operation
+with the [32-bit SIMD unit](../simd-isa.md). When integrated with the SoC's local
+Vector Ibex, firmware can also issue a sequence of memory and SIMD actions to
+the same register file and SRAM ports. The SoC dispatch ROM defines the kernel
+IDs and their arguments. The [command format](../command-format.md#vector-run-command)
+defines how a Vector command enters the queue.
 
-## Command record
+## Single-instruction row commands
 
 The command uses the standard kind and Memory/Matrix dependency fields. For
 `CounterWidth=32`, the operation fields are as follows. All higher bits are zero.
@@ -51,3 +52,30 @@ The engine increments Vector progress by one when SRAM accepts the last of the
 four write requests. It increments by one again when the last tagged write
 response reaches the engine. That second milestone makes the result available
 for a dependent command. The engine accepts one command at a time.
+
+## Firmware-issued kernel actions
+
+Set `EnableKernel=1` to connect the firmware action interface. Dispatch selects
+it with `kernel_active_i` for the duration of a kernel. Firmware transfers one
+action on a valid/ready handshake and waits for `action_done_o` before issuing
+the next. A fault latches `action_fault_o` until reset. The action engine and
+row sequencer share one SIMD datapath. Firmware must initialize the registers,
+predicates and VL its kernel reads.
+
+| Action kind | Inputs | Effect |
+| --- | --- | --- |
+| 0, load | Row base, element index, cell width, V register | Read one cell from each of the four 128-byte lane slices into the selected register. A 32-bit load zero-extends each cell. |
+| 1, store | Row base, element index, cell width, V register | Replace the selected cell in each slice, preserving neighboring cells. Completion waits for all four tagged write responses. |
+| 2, execute | 32-bit SIMD instruction | Execute against the current register file. Vector, scalar, predicate and secondary results retain the ISA's normal destinations for subsequent instructions. |
+
+A memory action requires a 512-byte-aligned SRAM row address. In lane `l`, it
+accesses bytes starting at `row_base + 128*l + cell_bytes*element`.
+For 32-bit cells the element index is 0–31. For 64-bit cells it is 0–15.
+Stores read and merge whole lane slices. Schedule other writers to the same
+slices through queue dependencies to preserve their updates. A later fault
+leaves earlier completed stores visible.
+
+Between actions, `action_reg_i` also selects S0–S7 on the 64-bit
+`scalar_rdata_o` port. This lets firmware use a reduction result in a branch or
+address calculation. The dispatcher publishes the queue milestones for the
+whole kernel after firmware finishes its actions.

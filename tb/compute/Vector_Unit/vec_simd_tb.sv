@@ -69,6 +69,7 @@ module vec_simd_tb;
     .memory_write_i(1'b0),
     .memory_wdata_i('0),
     .memory_rdata_o(),
+    .scalar_rdata_o(),
     .done_o(done),
     .vector_result_o(),
     .error_o(error),
