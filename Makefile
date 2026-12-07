@@ -25,11 +25,19 @@ test-matrix-unit:
 	bash tb/compute/Matrix_Unit/run_tests.sh $(MATRIX_UNIT_ARGS)
 
 # SIMD vector-unit regression (tb/compute/Vector_Unit/run_tests.sh).
-# Pass runner options through VECTOR_UNIT_ARGS, e.g. VECTOR_UNIT_ARGS="--sim modelsim".
-.PHONY: test-vector-unit
+# Pass options through VECTOR_UNIT_ARGS, such as VECTOR_UNIT_ARGS="--timeout 240".
+.PHONY: test-vector-unit test-vector-sram test-vector-isa
 VECTOR_UNIT_ARGS ?=
 test-vector-unit:
 	bash tb/compute/Vector_Unit/run_tests.sh $(VECTOR_UNIT_ARGS)
+
+test: test-vector-isa
+
+test-vector-isa:
+	bash tb/compute/Vector_Unit/run_isa_tests.sh
+
+test-vector-sram:
+	bash tb/compute/Vector_Unit/run_tests.sh --integration $(VECTOR_UNIT_ARGS)
 
 .PHONY: test-tooling
 test-tooling:

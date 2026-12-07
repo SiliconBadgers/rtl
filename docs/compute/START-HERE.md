@@ -33,3 +33,6 @@ existing evidence now and publish useful intermediate results. Arrange a team
 meeting this week to divide the work and agree on next steps.
 
 Follow [CONTRIBUTING.md](CONTRIBUTING.md) before editing or committing.
+
+See [Vector row operations](vector_unit_io_scheme.md) for the SRAM-connected
+SIMD command interface.

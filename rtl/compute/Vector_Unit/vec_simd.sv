@@ -17,6 +17,12 @@ module vec_simd #(
   input logic valid_i,  // command presented this cycle
   input logic [31:0] command_i,
   input logic strict_i,  // set once per compute sequence
+  input logic [2:0] memory_reg_i,
+  input logic memory_write_i,
+  input logic [NumLanes-1:0][63:0] memory_wdata_i,
+  output logic [NumLanes-1:0][63:0] memory_rdata_o,
+  output logic [63:0] scalar_rdata_o,
+  output logic vector_result_o,  // this command commits a primary vector result
   output logic done_o,  // command committed this cycle
   output logic error_o,  // command faulted (or sequence already faulted)
   output logic faulted_o,  // sticky: sequence invalid until reset
@@ -123,36 +129,41 @@ module vec_simd #(
     .DataWidth(64),
     .NumLanes (NumLanes)
   ) u_register_file (
-    .clk_i      (clk_i),
-    .rst_ni     (rst_ni),
-    .raddr_a_i  (a_code),
-    .raddr_b_i  (b_code),
-    .raddr_c_i  (c_code),
-    .pm_sel_i   (pm),
-    .rdata_a_o  (rf_a),
-    .rdata_b_o  (rf_b),
-    .rdata_c_o  (rf_c),
-    .rdata_pm_o (rf_pm),
+    .clk_i(clk_i),
+    .rst_ni(rst_ni),
+    .raddr_a_i(a_code),
+    .raddr_b_i(b_code),
+    .raddr_c_i(c_code),
+    .pm_sel_i(pm),
+    .rdata_a_o(rf_a),
+    .rdata_b_o(rf_b),
+    .rdata_c_o(rf_c),
+    .rdata_pm_o(rf_pm),
     .rdata_p_a_o(rf_p_a),
     .rdata_p_b_o(rf_p_b),
     .rdata_p_c_o(rf_p_c),
-    .vl_o       (vl),
+    .vl_o(vl),
+    .memory_addr_i(memory_reg_i),
+    .memory_write_i(memory_write_i && !valid_i && !running && !faulted_o),
+    .memory_wdata_i(memory_wdata_i),
+    .memory_rdata_o(memory_rdata_o),
+    .scalar_rdata_o,
     .lane_mask_i(wr_lane_mask),
-    .waddr_d_i  (d_code),
-    .wren_v_d_i (wr_v_d),
-    .wren_s_d_i (wr_s_d),
-    .wren_p_d_i (wr_p_d),
-    .wsize_d_i  (2'b11),         // results are already zero-filled
-    .wdata_d_i  (wr_data_d),
+    .waddr_d_i(d_code),
+    .wren_v_d_i(wr_v_d),
+    .wren_s_d_i(wr_s_d),
+    .wren_p_d_i(wr_p_d),
+    .wsize_d_i(2'b11),  // results are already zero-filled
+    .wdata_d_i(wr_data_d),
     .wdata_p_d_i(wr_data_p_d),
-    .waddr_c_i  (c_code[3:0]),
-    .wren_v_c_i (wr_v_c),
-    .wren_s_c_i (wr_s_c),
-    .wren_p_c_i (1'b0),
-    .wsize_c_i  (2'b11),
-    .wdata_c_i  (wr_data_c),
+    .waddr_c_i(c_code[3:0]),
+    .wren_v_c_i(wr_v_c),
+    .wren_s_c_i(wr_s_c),
+    .wren_p_c_i(1'b0),
+    .wsize_c_i(2'b11),
+    .wdata_c_i(wr_data_c),
     .wdata_p_c_i('0),
-    .setvl_en_i (wr_setvl),
+    .setvl_en_i(wr_setvl),
     .setvl_val_i(setvl_value)
   );
 
@@ -270,6 +281,7 @@ module vec_simd #(
                                    (is_reduce && reduce_error))));
   assign commit = valid_i && !faulted_o && !fault && exec_ready;
   assign done_o = commit;
+  assign vector_result_o = wr_v_d;
   assign error_o = valid_i && (faulted_o || fault);
 
   // Saturation is recorded in strict mode too. Scalar D counts once.

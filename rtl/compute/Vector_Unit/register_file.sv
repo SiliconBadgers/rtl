@@ -29,6 +29,14 @@ module register_file #(
   output logic [NumLanes-1:0]                rdata_p_c_o,  // P[C] (SELECT)
   output logic [        31:0]                vl_o,
 
+  // Local memory transfers access one vector register while SIMD is idle.
+  // The same index also exposes a read-only scalar register.
+  input logic [2:0] memory_addr_i,
+  input logic memory_write_i,
+  input logic [NumLanes-1:0][DataWidth-1:0] memory_wdata_i,
+  output logic [NumLanes-1:0][DataWidth-1:0] memory_rdata_o,
+  output logic [DataWidth-1:0] scalar_rdata_o,
+
   // Lane mask shared by both write ports (V and P writes only).
   input logic [NumLanes-1:0] lane_mask_i,
 
@@ -104,6 +112,8 @@ module register_file #(
   end
 
   assign vl_o = vl_reg;
+  assign memory_rdata_o = v_reg[memory_addr_i];
+  assign scalar_rdata_o = s_reg[memory_addr_i];
 
   always_ff @(posedge clk_i or negedge rst_ni) begin
     if (!rst_ni) begin
@@ -116,6 +126,11 @@ module register_file #(
       vl_reg   <= '0;
     end else begin
       p_reg[0] <= '1;
+
+      // Memory and instruction writes are mutually exclusive at the SIMD top.
+      if (memory_write_i) begin
+        v_reg[memory_addr_i] <= memory_wdata_i;
+      end
 
       if (wren_v_d_i) begin
         for (int lane = 0; lane < NumLanes; lane++) begin
