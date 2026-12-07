@@ -24,7 +24,13 @@ Design the memory controller and explain data movement, outstanding requests, bu
 
 ## What runs today
 
-The repo provides design scaffolding. A controller implementation and its verification results are still to be developed.
+The [memory unit](memory_unit_spec.md) executes raw HBM/SRAM `TRANSFER`
+commands. The [block and SRAM integration tests](../../tb/memory/README.md)
+check byte preservation, stalls, resets, and command milestones. The [HBM
+controller](hbm_controller_spec.md) and [F2 wrapper](hbm_wrapper_spec.md)
+connect the memory unit to native AXI3 HBM. The [HBM subsystem regression
+guide](../../tb/memory/hbm_path/README.md) covers the controller, wrapper,
+and vendor-backed transfer path.
 
 These folders organize the work; they do not complete the issues. Use the
 existing evidence now and publish useful intermediate results. Arrange a team

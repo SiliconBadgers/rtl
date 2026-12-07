@@ -32,7 +32,14 @@ and their integration with a model of the SRAM arbiter; it does not establish
 full-accelerator correctness, throughput or physical feasibility.
 The obsolete standalone MAC example and its dependent test flow are retired.
 
-Control and memory design work remains provisional. A
+The [memory unit](docs/memory/memory_unit_spec.md) executes raw-byte HBM/SRAM
+transfers, preserves untouched bytes on partial writes, and reports Memory
+queue milestones. Run `make test-memory-unit` for its block and SRAM integration
+checks. The HBM controller and F2 wrapper connect the memory unit to native
+AXI3 HBM. See the [HBM subsystem regression](tb/memory/hbm_path/README.md) for
+controller, wrapper, and vendor-backed transfer checks.
+
+Control design work remains provisional. A
 [single-command routing pilot](docs/control/command-router.md) and its shared
 command package are available; the SoC harness exercises them with
 error-returning engine fixtures.

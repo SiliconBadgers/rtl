@@ -1,0 +1,72 @@
+{
+  "commit": "7312bf96b3c3d1de2b710043305fc1157f983493",
+  "dirty": false,
+  "configurations": [
+    {
+      "argv": [
+        "/usr/bin/python3",
+        "/tmp/sibadgers-pr35.ExE2ixsC/scripts/vcs.py",
+        "--timeout",
+        "900",
+        "compile",
+        "-top",
+        "sram_arbiter_tb",
+        "-o",
+        "/tmp/sibadgers-pr35.ExE2ixsC/build/sram_arbiter/direct-negative/busy2-latency4/simv",
+        "-pvalue+sram_arbiter_tb.BankBusyCycles=2",
+        "-pvalue+sram_arbiter_tb.SramLatency=4",
+        "-pvalue+sram_arbiter_tb.TestInvalid=0",
+        "/tmp/sibadgers-pr35.ExE2ixsC/rtl/memory/sram_arbiter/sram_arbiter_pkg.sv",
+        "/tmp/sibadgers-pr35.ExE2ixsC/rtl/memory/sram_arbiter/sram_arb_addr_decode.sv",
+        "/tmp/sibadgers-pr35.ExE2ixsC/rtl/memory/sram_arbiter/sram_arb_bank_conflict.sv",
+        "/tmp/sibadgers-pr35.ExE2ixsC/rtl/memory/sram_arbiter/sram_arb_port_ctrl.sv",
+        "/tmp/sibadgers-pr35.ExE2ixsC/rtl/memory/sram_arbiter/sram_arb_priority.sv",
+        "/tmp/sibadgers-pr35.ExE2ixsC/rtl/memory/sram_arbiter/sram_arb_req_mux.sv",
+        "/tmp/sibadgers-pr35.ExE2ixsC/rtl/memory/sram_arbiter/sram_arb_rsp_route.sv",
+        "/tmp/sibadgers-pr35.ExE2ixsC/rtl/memory/sram_arbiter/sram_arbiter.sv",
+        "/tmp/sibadgers-pr35.ExE2ixsC/tb/memory/sram_arbiter/sram_model.sv",
+        "/tmp/sibadgers-pr35.ExE2ixsC/tb/memory/sram_arbiter/sram_arbiter_tb.sv"
+      ],
+      "log": "/tmp/sibadgers-pr35.ExE2ixsC/build/sram_arbiter/direct-negative/busy2-latency4/compile.log",
+      "exit_code": 0,
+      "elapsed_seconds": 3.105,
+      "configuration": "busy2-latency4",
+      "parameters": {
+        "BankBusyCycles": 2,
+        "SramLatency": 4,
+        "TestInvalid": 0
+      }
+    }
+  ],
+  "tests": [
+    {
+      "configuration": "busy2-latency4",
+      "seed": 1,
+      "mode": "wrong-data",
+      "started": true,
+      "argv": [
+        "/usr/bin/python3",
+        "/tmp/sibadgers-pr35.ExE2ixsC/scripts/vcs.py",
+        "--timeout",
+        "120",
+        "run",
+        "/tmp/sibadgers-pr35.ExE2ixsC/build/sram_arbiter/direct-negative/busy2-latency4/simv",
+        "+ntb_random_seed=1",
+        "+seed=1",
+        "+inject_bad_read=1"
+      ],
+      "log": "/tmp/sibadgers-pr35.ExE2ixsC/build/sram_arbiter/direct-negative/busy2-latency4/wrong-data-seed1.log",
+      "exit_code": 3,
+      "elapsed_seconds": 1.816,
+      "expected_failure": "read data mismatch",
+      "status": "PASS"
+    }
+  ],
+  "tool_version": "Y-2026.03_Full64",
+  "elapsed_seconds": 4.925,
+  "tests_planned": 1,
+  "simulations_started": 1,
+  "tests_passed": 1,
+  "tests_failed": 0,
+  "tests_skipped": 0
+}
