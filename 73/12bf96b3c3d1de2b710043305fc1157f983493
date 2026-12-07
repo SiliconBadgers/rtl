@@ -1,0 +1,35 @@
+scripts/sram_arbiter.py
+  s_11ca5a289ef741::t_8d8fb4ee16628e 1-85,89-95,99-111,115-140,144-153,155-157,159-174,176,181-197
+  s_11ca5a289ef741::t_b540846448b97e 86-88,96-98,112-114,141-143,158,175,177-180
+  s_11ca5a289ef741::t_de76dff6a65957 154
+SETUP.md
+  s_11ca5a289ef741::t_b540846448b97e 72,77-78
+  s_11ca5a289ef741::t_9400ceb5493121 79
+Makefile
+  s_11ca5a289ef741::t_8d8fb4ee16628e 65-69
+tb/memory/sram_arbiter/run_sim.sh
+  s_11ca5a289ef741::t_8d8fb4ee16628e 2,6-7
+tb/memory/sram_arbiter/README.md
+  s_11ca5a289ef741::t_b540846448b97e 1-37
+tb/memory/sram_arbiter/sram_arbiter_tb.sv
+  s_11ca5a289ef741::t_0591ddff8b34ae 946
+  s_11ca5a289ef741::t_8aa104e9ae6447 102-105,122-125,284,425-429,431-440,512-514,728-731,738-806,812-814,818-819,822-833,871-873,880-882,908-910,914,935-936
+  s_11ca5a289ef741::t_b2740c910436d0 381,430,510-511,732-737,807-811,815-816,932-933,937-940
+  s_11ca5a289ef741::t_f95bd70dadd423 874-877
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "7312bf96b3c3d1de2b710043305fc1157f983493",
+  "prompts": {},
+  "sessions": {
+    "s_11ca5a289ef741": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2475f-ff44-7453-ae33-fecda98bc84f",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Zeb Taylor <zceboys@gmail.com>"
+    }
+  }
+}
