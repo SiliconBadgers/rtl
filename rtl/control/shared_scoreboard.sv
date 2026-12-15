@@ -25,28 +25,27 @@ module shared_scoreboard #(
 
   logic [CounterWidth-1:0] progress_q[NumCounters];
 
-  // Truncate subtraction to exactly CounterWidth bits before testing its MSB.
-  // Software must keep live dependencies within half the counter range.
+  // A borrow wraps binary subtraction by one more than the nonzero period.
+  // Before the first milestone only disabled waits can pass.
   function automatic logic target_reached(input logic [CounterWidth-1:0] progress,
                                           input logic [CounterWidth-1:0] target);
     logic [CounterWidth-1:0] delta;
-    delta = progress - target;
-    return (target == '0) || !delta[CounterWidth-1];
+    logic borrow;
+    {borrow, delta} = {1'b0, progress} - {1'b0, target};
+    delta = delta - CounterWidth'(borrow);
+    return (target == '0) || ((progress != '0) && !delta[CounterWidth-1]);
   endfunction
 
   // The illegal encoding holds the affected counter in hardware; simulation
   // assertions report the protocol error. No saturation or overflow flag exists.
   function automatic logic [CounterWidth-1:0] advance_progress(
     input logic [CounterWidth-1:0] progress, input logic [1:0] increment);
+    logic [CounterWidth:0] sum;
     case (increment)
-      INCREMENT_NONE: begin
-        return progress;
-      end
-      INCREMENT_ONE: begin
-        return progress + CounterWidth'(1);
-      end
-      INCREMENT_TWO: begin
-        return progress + CounterWidth'(2);
+      INCREMENT_ONE, INCREMENT_TWO: begin
+        // Add the carry back so MAX + 1 becomes 1 and MAX + 2 becomes 2.
+        sum = {1'b0, progress} + (CounterWidth + 1)'(increment);
+        return sum[CounterWidth-1:0] + CounterWidth'(sum[CounterWidth]);
       end
       default: begin
         return progress;
@@ -115,9 +114,9 @@ module shared_scoreboard #(
 
   initial begin
     CounterWidthValid_A :
-    assert (CounterWidth > 0)
+    assert (CounterWidth >= 2)
     else begin
-      $fatal(1, "CounterWidth must be positive");
+      $fatal(1, "CounterWidth must be at least 2");
     end
     NumQueuesValid_A :
     assert (NumQueues > 0)

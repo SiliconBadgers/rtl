@@ -19,8 +19,8 @@ follow the merged [SRAM arbiter contract](https://github.com/SiliconBadgers/rtl/
 
 - Dependencies and scoreboard
   - Each queue has one wrapping progress counter, initially zero.
-    Counters advance at defined milestones; software computes targets ahead
-    of time from the fixed execution order.
+    Counters skip zero on wrap. Software [encodes each milestone](command-format.md#counter-wraparound)
+    from the fixed execution order.
   - Each command has one wait target for each of the other two queues.
     The command kind determines the target queues; no wait count or queue IDs
     are carried. Target zero means no wait.

@@ -182,7 +182,8 @@ from the fixed milestone counts; no separate command or sub-event counter is
 carried in a command.
 
 Let `j` be the zero-based command ordinal within a queue from its initial state.
-The following targets are taken modulo `2^CounterWidth`.
+The table gives logical milestone numbers. Apply the [wraparound rule](#counter-wraparound)
+to encode them in wait fields.
 
 | Queue | Target | Milestone |
 | --- | --- | --- |
@@ -213,20 +214,24 @@ buffer that is still being written.
 
 ### Counter wraparound
 
+Zero disables a wait. Progress resets to zero and stays there until the first
+milestone. After that it cycles through 1 to `M`, where `M = 2^CounterWidth - 1`
+and `CounterWidth >= 2`. Keep logical milestone numbers until encoding each wait.
+
 ```text
-delta = (counter - target) modulo 2^CounterWidth
-ready = (target == 0) OR (delta < 2^(CounterWidth - 1))
+target(n) = 0 if n == 0 else 1 + ((n - 1) modulo M)
+delta = (progress - target) modulo M
+ready = (target == 0) OR (progress != 0 AND delta <= floor(M / 2))
 ```
 
-Each wait uses this modular reached-or-passed comparison. Software keeps live
-dependencies within half the counter range so past and future targets remain
-distinguishable. Counter wraparound is supported without a required drained
-reset boundary.
+For example, with 16-bit counters, milestones 65,535, 65,536 and 65,537
+encode as 65,535, 1 and 2. A two-milestone advance from 65,535 satisfies
+a wait for 1 even though the counter moves directly to 2.
 
-Zero remains the no-wait sentinel when a milestone wraps to zero. Software
-cannot directly wait on that milestone using zero; it must schedule the consumer
-through another valid dependency or a later nonzero milestone. Exact-value
-waits are not used because a delayed consumer can miss a counter value.
+Software must keep each live dependency within `floor(M / 2)` milestones
+ahead of or behind the producer. Compare logical counts when checking this
+limit. At 16 bits the limit is 32,767 milestones. Beyond it, an encodable
+future target can look like a past one.
 
 ## Details to specify before implementation
 
