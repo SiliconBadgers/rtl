@@ -1,0 +1,15 @@
+$ /usr/bin/python3 /tmp/skip45.yka42xpO/scripts/vcs.py --timeout 120 run /tmp/skip45.yka42xpO/build/command_queues/wrapper-map-0/simv +seed=42
+$ synopsys-run /tmp/skip45.yka42xpO/build/command_queues/wrapper-map-0/simv -exitstatus +seed=42
+Info: [VCS_SAVE_RESTORE_INFO] ASLR (Address Space Layout Randomization) is detected on the machine. To enable $save functionality, ASLR will be switched off and simv re-executed.
+Please use '-no_save' simv switch to avoid re-execution or '-suppress=ASLR_DETECTED_INFO' to suppress this message.
+Chronologic VCS simulator copyright 1991-2026
+Contains Synopsys proprietary information.
+Compiler version Y-2026.03_Full64; Runtime version Y-2026.03_Full64;  Dec 15 16:58 2026
+SUMMARY wrapper checks=8646 accepted=427 issued=424 stalls=311 reset_pending=3 reset_wait_issues=1 wrap_wait_issues=1
+PASS command_queues_tb
+$finish called from file "/tmp/skip45.yka42xpO/tb/control/command_queues_tb.sv", line 317.
+$finish at simulation time              7230000
+           V C S   S i m u l a t i o n   R e p o r t
+Time: 7230000 ps
+CPU Time:      0.160 seconds;       Data structure size:   0.0Mb
+Tue Dec 15 16:58:53 2026

@@ -1,0 +1,15 @@
+$ /usr/bin/python3 /tmp/skip45.yka42xpO/scripts/vcs.py --timeout 120 run /tmp/skip45.yka42xpO/build/command_queues/scoreboard-map-1/simv
+$ synopsys-run /tmp/skip45.yka42xpO/build/command_queues/scoreboard-map-1/simv -exitstatus
+Info: [VCS_SAVE_RESTORE_INFO] ASLR (Address Space Layout Randomization) is detected on the machine. To enable $save functionality, ASLR will be switched off and simv re-executed.
+Please use '-no_save' simv switch to avoid re-execution or '-suppress=ASLR_DETECTED_INFO' to suppress this message.
+Chronologic VCS simulator copyright 1991-2026
+Contains Synopsys proprietary information.
+Compiler version Y-2026.03_Full64; Runtime version Y-2026.03_Full64;  Dec 15 16:58 2026
+SUMMARY scoreboard comparisons=4500 counter_checks=2250 wrap_inc1=4 wrap_inc2_from_6=4 wrap_inc2_from_7=4 reset_active_counters=2 inc0=1058 inc1=46 inc2=20
+PASS shared_scoreboard_tb
+$finish called from file "/tmp/skip45.yka42xpO/tb/control/shared_scoreboard_tb.sv", line 199.
+$finish at simulation time              5650000
+           V C S   S i m u l a t i o n   R e p o r t
+Time: 5650000 ps
+CPU Time:      0.170 seconds;       Data structure size:   0.0Mb
+Tue Dec 15 16:58:58 2026
