@@ -108,11 +108,11 @@ example, three coincident ordered Matrix milestones require the producer to
 retain at least one for a later cycle. This block cannot detect duplicate or
 out-of-order events from an encoded count alone.
 
-A target of zero disables the wait. Otherwise compute
-`delta = (progress - target) modulo 2^CounterWidth`; the wait is met when delta's
-top bit is clear. The exact half-range boundary is not met. Software must keep
-live dependencies within half the range and cannot use zero as a real target,
-even when a milestone wraps to zero.
+A zero target disables that wait. At reset, all nonzero targets block.
+Progress cycles from 1 through `2^CounterWidth - 1` and back to 1. The
+scoreboard requires at least two counter bits. Follow the
+[command format](../command-format.md#counter-wraparound) for target encoding,
+the reached-or-passed comparison and the software scheduling limit.
 
 Comparisons use registered counters with no same-cycle increment bypass. An
 increment sampled at an edge can make a queued head valid during the following

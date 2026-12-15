@@ -126,10 +126,9 @@ For the j-th legal Matrix command since reset, counting from 0:
 2. Write the 16 record words (7.2) into the controller's Matrix window, with the sideband wait
    targets. The Memory target is the Memory progress value that covers those loads. Write the
    same targets into record words 1 and 2. Then commit.
-3. Wait on Matrix progress `3j + 1` (modulo 2^`CounterWidth`) before overwriting A, B, sA or
-   sB, and on `3j + 3` before reading C. A target that wraps to 0 is the queues' no-wait
-   sentinel ([command format, "Counter wraparound"](../command-format.md#counter-wraparound)):
-   order that consumer through another dependency or a later nonzero milestone instead.
+3. Wait for Matrix milestone `3j + 1` before overwriting A, B, sA or sB, and
+   for `3j + 3` before reading C. Encode both targets using the
+   [counter wraparound rule](../command-format.md#counter-wraparound).
 4. To split K across commands, use `clear_acc` / `write_output` 1/0 for the first part, 0/0
    for middle parts and 0/1 for the last part, with the same M, N and kind (unscaled or
    block-scaled) throughout. An unscaled chain may cut K anywhere. A block-scaled command
@@ -353,8 +352,8 @@ Parameters
   sA or sB in SRAM. From acceptance until complete is counted, nothing else reads or writes its
   C bytes.
 - **AS6.** Operands follow the I/O scheme's memory layout.
-- **AS7.** The controller sets Matrix wait targets as `3j + 1` and `3j + 3`, counting every
-  legal Matrix command since reset, modulo 2^`CounterWidth`.
+- **AS7.** The controller encodes Matrix milestones `3j + 1` and `3j + 3`, counting every
+  legal Matrix command since reset, as described in section 7.1.
 - **AS8.** The system's queue payload is 512 bits, or wider with zero high bits in Matrix
   records.
 - **AS9.** `DataW`, `SizeW` and the address width match the arbiter's: 4096, 10 and 32.

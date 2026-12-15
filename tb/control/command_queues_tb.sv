@@ -50,6 +50,8 @@ module command_queues_tb #(
   int unsigned issued = 0;
   int unsigned stalls = 0;
   int unsigned reset_pending = 0;
+  int unsigned reset_wait_issues = 0;
+  int unsigned wrap_wait_issues = 0;
   int unsigned seed = 1;
   int unsigned random_state;
 
@@ -78,7 +80,7 @@ module command_queues_tb #(
   always #5 clk = ~clk;
 
   function automatic bit reached(input int unsigned value, input int unsigned target);
-    return target == 0 || ((value + 8 - target) % 8) < 4;
+    return target == 0 || (value != 0 && ((value + 7 - target) % 7) < 4);
   endfunction
 
   function automatic bit eligible(input int q);
@@ -135,7 +137,9 @@ module command_queues_tb #(
       offered[q] = !take_issue && (offered[q] || valid_before);
     end
     for (int c = 0; c < NUM_COUNTERS; c++) begin
-      expected_progress[c] = (expected_progress[c] + int'(increment[c])) % 8;
+      if (increment[c] != 0) begin
+        expected_progress[c] = 1 + ((expected_progress[c] + int'(increment[c]) - 1) % 7);
+      end
     end
     #1;
     check_outputs();
@@ -202,7 +206,7 @@ module command_queues_tb #(
     step();
     // Advance through a full counter period while the offered command stalls.
     increment = '{default: 2'b10};
-    repeat (4) step();
+    repeat (7) step();
     increment = '{default: '0};
     issue_ready[0] = 1'b1;
     repeat (2) step();
@@ -218,6 +222,43 @@ module command_queues_tb #(
       reset_pending += count[q];
     end
     reset_model();
+    // The first positive milestone waits until the counter advances from reset.
+    push_valid[0] = 1'b1;
+    push_payload[0] = 16'd300;
+    target_0[0] = 3'd1;
+    issue_ready[0] = 1'b1;
+    step();
+    push_valid[0] = 1'b0;
+    step();
+    if (issue_valid[0] || progress[MAP_0[0]] != 0 || count[0] != 1) begin
+      $fatal(1, "Positive wait did not block after reset");
+    end
+    increment[MAP_0[0]] = 2'd1;
+    step();
+    increment = '{default: '0};
+    reset_wait_issues = issued;
+    step();
+    reset_wait_issues   = issued - reset_wait_issues;
+
+    // At progress 6, a target of 1 waits until +2 wraps through 7 to 1.
+    increment[MAP_0[0]] = 2'd1;
+    repeat (5) step();
+    increment = '{default: '0};
+    push_valid[0] = 1'b1;
+    push_payload[0] = 16'd400;
+    target_0[0] = 3'd1;
+    step();
+    push_valid[0] = 1'b0;
+    if (issue_valid[0] || progress[MAP_0[0]] != 3'd6 || count[0] != 1) begin
+      $fatal(1, "Wrapped target did not block before rollover");
+    end
+    increment[MAP_0[0]] = 2'd2;
+    step();
+    increment = '{default: '0};
+    wrap_wait_issues = issued;
+    step();
+    wrap_wait_issues = issued - wrap_wait_issues;
+
     for (int cycle = 0; cycle < 500; cycle++) begin
       for (int q = 0; q < NUM_QUEUES; q++) begin
         if (!push_valid[q] || pushed[q]) begin
@@ -264,11 +305,14 @@ module command_queues_tb #(
         $fatal(1, "Wrapper did not drain queue %0d", draining_queue);
       end
     end
-    if (reset_pending == 0 || stalls == 0 || accepted != issued + reset_pending) begin
+    if (reset_pending == 0 || stalls == 0 || reset_wait_issues != 1 || wrap_wait_issues != 1 ||
+        accepted != issued + reset_pending) begin
       $fatal(1, "Required wrapper scenario or accounting missing");
     end
-    $display("SUMMARY wrapper checks=%0d accepted=%0d issued=%0d stalls=%0d reset_pending=%0d",
-             checks, accepted, issued, stalls, reset_pending);
+    $write("SUMMARY wrapper checks=%0d accepted=%0d issued=%0d stalls=%0d ", checks, accepted,
+           issued, stalls);
+    $display("reset_pending=%0d reset_wait_issues=%0d wrap_wait_issues=%0d", reset_pending,
+             reset_wait_issues, wrap_wait_issues);
     $display("PASS command_queues_tb");
     $finish;
   end

@@ -30,6 +30,12 @@ without a remote Git checkout; the runner also records source SHA-256 hashes.
 | `shared_scoreboard_tb` | Default mapping and custom 4-queue/2-counter mapping | Exhaustive small-width comparisons, zero target, half-range boundary, increments 0/1/2, counter wrap, registered progress, reset |
 | `command_queues_tb` | Default mapping and custom 4-queue/2-counter mapping | Queue isolation, two dependencies, head blocking, retained issue across counter wrap, active reset |
 
+With three counter bits, the scoreboard checks all target pairs at reset and
+at each nonzero progress value. The runner requires observed transitions
+from 7 to 1 with a single increment, and from 6 to 1 and 7 to 2 with a
+double increment. The wrapper must issue a command after the first milestone
+and another after crossing the wrap boundary.
+
 The default run plans eight compiled configurations and 24 simulations: 17
 positive simulations and seven expected failures. The latter check illegal and
 unknown increments, invalid mapping, missing reset and backpressure scenarios,

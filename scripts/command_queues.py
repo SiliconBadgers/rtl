@@ -19,6 +19,16 @@ RTL = [
     for name in ("command_queue", "shared_scoreboard", "command_queues")
 ]
 
+REQUIRED_COUNTERS = {
+    "shared_scoreboard_tb": (
+        "wrap_inc1",
+        "wrap_inc2_from_6",
+        "wrap_inc2_from_7",
+        "reset_active_counters",
+    ),
+    "command_queues_tb": ("reset_pending", "reset_wait_issues", "wrap_wait_issues"),
+}
+
 
 def configurations(seeds):
     configs = []
@@ -185,12 +195,19 @@ def main():
                     counters = {
                         key: int(value) for key, value in re.findall(r"\b(\w+)=(\d+)\b", markers[0])
                     }
+                missing_counters = []
+                if expected is None:
+                    missing_counters = [
+                        key for key in REQUIRED_COUNTERS.get(top, ()) if counters.get(key, 0) == 0
+                    ]
+                    passed = passed and not missing_counters
                 result.update(
                     configuration=name,
                     name=run_name,
                     expected_failure=expected,
                     passed=passed,
                     counters=counters,
+                    missing_counters=missing_counters,
                     result_lines=markers,
                 )
                 summary["simulations"].append(result)
