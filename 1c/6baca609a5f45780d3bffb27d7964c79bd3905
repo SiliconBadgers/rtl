@@ -1,0 +1,42 @@
+docs/control/command-scoreboard.md
+  s_308f17f1f44a1b::t_2b58cd518a3612 111-115
+rtl/control/shared_scoreboard.sv
+  s_308f17f1f44a1b::t_2b58cd518a3612 28-29,33-36,43,45-48,117,119
+docs/command-format.md
+  s_308f17f1f44a1b::t_2b58cd518a3612 185-186,217-220,222-224,227-229,231-234
+docs/command-format-decisions.md
+  s_308f17f1f44a1b::t_2b58cd518a3612 22-23
+docs/compute/bpu_matrix_unit_spec.md
+  s_308f17f1f44a1b::t_2b58cd518a3612 129-131,355-356
+tb/control/shared_scoreboard_tb.sv
+  s_308f17f1f44a1b::t_e9aef888b1354e 193-196
+  s_308f17f1f44a1b::t_19c5e4d90cb573 39-42,64,94-104,129-130,133,139,153-161,169-173,180-190
+  s_308f17f1f44a1b::t_f44f9be0a47d87 197
+tb/control/command_queues_tb.sv
+  s_308f17f1f44a1b::t_e9aef888b1354e 225,228,312-314
+  s_308f17f1f44a1b::t_b4e16af5a27a6e 241
+  s_308f17f1f44a1b::t_19c5e4d90cb573 53-54,83,140-142,209,226-227,229-240,242-261,308-309
+  s_308f17f1f44a1b::t_d82d9c3623bfd3 315
+scripts/command_queues.py
+  s_308f17f1f44a1b::t_b4e16af5a27a6e 22-30,201
+  s_308f17f1f44a1b::t_1d3ba581727e0a 198-200,202-203,210
+  s_308f17f1f44a1b::t_267b6f2b2f5183 31
+tb/control/README.md
+  s_308f17f1f44a1b::t_b4e16af5a27a6e 33-38
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "1c6baca609a5f45780d3bffb27d7964c79bd3905",
+  "prompts": {},
+  "sessions": {
+    "s_308f17f1f44a1b": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a27a2b-b963-7621-a226-a441daf97bd0",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "Zeb Taylor <zceboys@gmail.com>"
+    }
+  }
+}
