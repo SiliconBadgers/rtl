@@ -1,0 +1,85 @@
+reports/2026-12-15-scoreboard-wrap/logs/wrapper-map-1/seed-7.log
+  s_308f17f1f44a1b::t_e92e846efb736c 1-15
+reports/2026-12-15-scoreboard-wrap/logs/queue-depth-3/seed-1.log
+  s_308f17f1f44a1b::t_e92e846efb736c 1-14
+reports/2026-12-15-scoreboard-wrap/logs/wrapper-map-0/seed-42.log
+  s_308f17f1f44a1b::t_e92e846efb736c 1-15
+reports/2026-12-15-scoreboard-wrap/logs/queue-depth-3/seed-7.log
+  s_308f17f1f44a1b::t_e92e846efb736c 1-14
+reports/2026-12-15-scoreboard-wrap/logs/queue-depth-4/seed-7.log
+  s_308f17f1f44a1b::t_e92e846efb736c 1-14
+reports/2026-12-15-scoreboard-wrap/logs/wrapper-map-0/seed-7.log
+  s_308f17f1f44a1b::t_e92e846efb736c 1-15
+reports/2026-12-15-scoreboard-wrap/logs/queue-depth-3/missing-backpressure.log
+  s_308f17f1f44a1b::t_e92e846efb736c 1-13
+reports/2026-12-15-scoreboard-wrap/logs/queue-depth-1/seed-42.log
+  s_308f17f1f44a1b::t_e92e846efb736c 1-14
+reports/2026-12-15-scoreboard-wrap/logs/queue-depth-1/seed-7.log
+  s_308f17f1f44a1b::t_e92e846efb736c 1-14
+reports/2026-12-15-scoreboard-wrap/logs/summary.json
+  s_308f17f1f44a1b::t_e92e846efb736c 1-965
+reports/2026-12-15-scoreboard-wrap/logs/version.log
+  s_308f17f1f44a1b::t_e92e846efb736c 1-2
+reports/2026-12-15-scoreboard-wrap/logs/wrapper-map-0/compile.log
+  s_308f17f1f44a1b::t_e92e846efb736c 1-40
+reports/2026-12-15-scoreboard-wrap/logs/queue-depth-3/compile.log
+  s_308f17f1f44a1b::t_e92e846efb736c 1-36
+reports/2026-12-15-scoreboard-wrap/logs/queue-depth-4/seed-42.log
+  s_308f17f1f44a1b::t_e92e846efb736c 1-14
+reports/2026-12-15-scoreboard-wrap/logs/queue-depth-1/compile.log
+  s_308f17f1f44a1b::t_e92e846efb736c 1-36
+reports/2026-12-15-scoreboard-wrap/logs/scoreboard-invalid-map/invalid-map.log
+  s_308f17f1f44a1b::t_e92e846efb736c 1-15
+reports/2026-12-15-scoreboard-wrap/logs/scoreboard-map-1/compile.log
+  s_308f17f1f44a1b::t_e92e846efb736c 1-38
+reports/2026-12-15-scoreboard-wrap/logs/scoreboard-map-1/exhaustive.log
+  s_308f17f1f44a1b::t_e92e846efb736c 1-15
+reports/2026-12-15-scoreboard-wrap/logs/wrapper-map-1/compile.log
+  s_308f17f1f44a1b::t_e92e846efb736c 1-40
+reports/2026-12-15-scoreboard-wrap/logs/queue-depth-3/seed-42.log
+  s_308f17f1f44a1b::t_e92e846efb736c 1-14
+reports/2026-12-15-scoreboard-wrap/logs/queue-depth-4/seed-1.log
+  s_308f17f1f44a1b::t_e92e846efb736c 1-14
+reports/2026-12-15-scoreboard-wrap/logs/scoreboard-invalid-map/compile.log
+  s_308f17f1f44a1b::t_e92e846efb736c 1-38
+reports/2026-12-15-scoreboard-wrap/logs/scoreboard-map-0/compile.log
+  s_308f17f1f44a1b::t_e92e846efb736c 1-38
+reports/2026-12-15-scoreboard-wrap/logs/queue-depth-3/wrong-result.log
+  s_308f17f1f44a1b::t_e92e846efb736c 1-13
+reports/2026-12-15-scoreboard-wrap/logs/scoreboard-map-0/illegal-increment.log
+  s_308f17f1f44a1b::t_e92e846efb736c 1-15
+reports/2026-12-15-scoreboard-wrap/logs/wrapper-map-1/seed-42.log
+  s_308f17f1f44a1b::t_e92e846efb736c 1-15
+reports/2026-12-15-scoreboard-wrap/logs/queue-depth-3/missing-reset.log
+  s_308f17f1f44a1b::t_e92e846efb736c 1-13
+reports/2026-12-15-scoreboard-wrap/logs/wrapper-map-0/seed-1.log
+  s_308f17f1f44a1b::t_e92e846efb736c 1-15
+reports/2026-12-15-scoreboard-wrap/logs/queue-depth-3/timeout.log
+  s_308f17f1f44a1b::t_e92e846efb736c 1-9
+reports/2026-12-15-scoreboard-wrap/logs/queue-depth-4/compile.log
+  s_308f17f1f44a1b::t_e92e846efb736c 1-36
+reports/2026-12-15-scoreboard-wrap/logs/scoreboard-map-0/unknown-increment.log
+  s_308f17f1f44a1b::t_e92e846efb736c 1-15
+reports/2026-12-15-scoreboard-wrap/logs/wrapper-map-1/seed-1.log
+  s_308f17f1f44a1b::t_e92e846efb736c 1-15
+reports/2026-12-15-scoreboard-wrap/logs/queue-depth-1/seed-1.log
+  s_308f17f1f44a1b::t_e92e846efb736c 1-14
+reports/2026-12-15-scoreboard-wrap/logs/scoreboard-map-0/exhaustive.log
+  s_308f17f1f44a1b::t_e92e846efb736c 1-15
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "60af33a316393e43fb0d191eb59214e37ba4267e",
+  "prompts": {},
+  "sessions": {
+    "s_308f17f1f44a1b": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a27a2b-b963-7621-a226-a441daf97bd0",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "Zeb Taylor <zceboys@gmail.com>"
+    }
+  }
+}
